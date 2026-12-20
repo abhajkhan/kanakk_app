@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Kanakk App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <!-- Inline Web App Manifest via Data URI for instant PWA installability -->
-  <link rel="manifest" href='data:application/manifest+json,{"name":"Kanakk App","short_name":"Expenses","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%231f2937%27/%3E%3Ctext x=%2750%25%27 y=%2754%25%27 dominant-baseline=%27middle%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-size=%2754%27 fill=%27white%27%3E%E2%82%B9%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}' />
+  <title>Kanakk App</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -143,7 +144,7 @@
         <div class="flex items-center justify-between gap-2">
           <!-- Brand + Sheet Switcher -->
           <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-notion-hover border border-notion-border flex items-center justify-center text-base shrink-0 select-none">
+            <div id="activeSheetEmoji" class="w-8 h-8 rounded-lg bg-notion-hover border border-notion-border flex items-center justify-center text-base shrink-0 select-none">
               ✍️
             </div>
             <div class="flex items-center gap-1.5 min-w-0">
@@ -480,9 +481,26 @@
       </div>
 
       <div class="p-5 space-y-4">
-        <form onsubmit="window.app.createSheet(event)" class="flex items-center gap-2">
-          <input type="text" id="newSheetName" required placeholder="e.g., Trip, College, Home / Farm" class="flex-1 px-3 py-2 rounded-lg border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
-          <button type="submit" class="px-3.5 py-2 rounded-lg bg-[#37352f] text-white text-sm font-medium hover:bg-[#24231f] transition">Create</button>
+        <form onsubmit="window.app.createSheet(event)" class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="newSheetEmoji"
+              maxlength="4"
+              value="✍️"
+              class="w-11 h-10 text-center text-lg rounded-lg border border-notion-border focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              title="Sheet emoji"
+            />
+            <input
+              type="text"
+              id="newSheetName"
+              required
+              placeholder="e.g., Trip, College, Home / Farm"
+              class="flex-1 px-3 py-2 rounded-lg border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+            <button type="submit" class="px-3.5 py-2 rounded-lg bg-[#37352f] text-white text-sm font-medium hover:bg-[#24231f] transition">Create</button>
+          </div>
+          <div id="newSheetEmojiPresets" class="flex flex-wrap gap-1"></div>
         </form>
 
         <div id="manageSheetsList" class="divide-y divide-notion-border max-h-64 overflow-y-auto border border-notion-border rounded-xl"></div>
@@ -537,9 +555,20 @@
   <div id="renameSheetModal" class="hidden fixed inset-0 z-[90] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl modal-shadow p-5 animate-fade-in-up">
       <h3 class="text-base font-semibold text-notion-text">Rename Sheet</h3>
-      <form onsubmit="window.app.submitRenameSheet(event)" class="mt-3 space-y-4">
-        <input type="text" id="renameSheetInput" required class="w-full px-3 py-2.5 rounded-lg border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
-        <div class="flex items-center justify-end gap-2">
+      <form onsubmit="window.app.submitRenameSheet(event)" class="mt-3 space-y-3">
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            id="renameSheetEmoji"
+            maxlength="4"
+            value="✍️"
+            class="w-11 h-10 text-center text-lg rounded-lg border border-notion-border focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            title="Sheet emoji"
+          />
+          <input type="text" id="renameSheetInput" required class="flex-1 px-3 py-2.5 rounded-lg border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+        </div>
+        <div id="renameSheetEmojiPresets" class="flex flex-wrap gap-1"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
           <button type="button" onclick="window.app.closeRenameSheet()" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-[#37352f] text-white text-sm font-medium hover:bg-[#24231f] transition">Save</button>
         </div>
@@ -584,11 +613,11 @@
       ? JSON.parse(__firebase_config)
       : {
           apiKey: "AIzaSyD_Ermh9d0AKSq1na4MWVjQG3Le3t1U4fY",
-  authDomain: "my-expense-tracker-6bb84.firebaseapp.com",
-  projectId: "my-expense-tracker-6bb84",
-  storageBucket: "my-expense-tracker-6bb84.firebasestorage.app",
-  messagingSenderId: "974107350602",
-  appId: "1:974107350602:web:756d974f5c375172fb78b3"
+          authDomain: "my-expense-tracker-6bb84.firebaseapp.com",
+          projectId: "my-expense-tracker-6bb84",
+          storageBucket: "my-expense-tracker-6bb84.firebasestorage.app",
+          messagingSenderId: "974107350602",
+          appId: "1:974107350602:web:756d974f5c375172fb78b3"
         };
 
     const firebaseApp = initializeApp(firebaseConfig);
@@ -625,6 +654,25 @@
       { name: 'Travel', color: 'orange' },
       { name: 'Allowance', color: 'green' },
     ];
+
+    const SHEET_EMOJI_PRESETS = ['✍️', '💰', '🏠', '🍔', '🎓', '✈️', '🛒', '⚡', '🚗', '🎮', '💊', '🎉'];
+
+    function renderEmojiPresets(containerId, inputId, selectedEmoji = '✍️') {
+      const input = document.getElementById(inputId);
+      const presets = document.getElementById(containerId);
+      if (!input || !presets) return;
+
+      input.value = selectedEmoji || '✍️';
+      presets.innerHTML = SHEET_EMOJI_PRESETS.map(
+        (emoji) => `<button type="button" data-emoji="${emoji}" class="px-2 py-1 text-base rounded-md hover:bg-notion-hover transition">${emoji}</button>`
+      ).join('');
+
+      presets.onclick = (e) => {
+        const btn = e.target.closest('button[data-emoji]');
+        if (!btn) return;
+        input.value = btn.dataset.emoji;
+      };
+    }
 
     // =========================================================================
     // APP STATE
@@ -835,6 +883,7 @@
           // Auto-create default sheet
           const ref = await addDoc(userCol('sheets'), {
             name: 'Personal Expenses',
+            emoji: '✍️',
             createdAt: Date.now(),
           });
           activeSheetId = ref.id;
@@ -886,9 +935,20 @@
     // =========================================================================
     function renderSheetSwitcher() {
       const sel = document.getElementById('sheetSwitcher');
-      sel.innerHTML = sheets.map(s => `<option value="${s.id}" ${s.id === activeSheetId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+      sel.innerHTML = sheets.map(s => {
+        const icon = s.emoji || '✍️';
+        return `<option value="${s.id}" ${s.id === activeSheetId ? 'selected' : ''}>${icon} ${escapeHtml(s.name)}</option>`;
+      }).join('');
+
       const activeSheet = sheets.find(s => s.id === activeSheetId);
-      document.getElementById('chartSheetSubtitle').textContent = activeSheet ? `Sheet: ${activeSheet.name}` : 'Breakdown for active sheet';
+      const activeEmoji = activeSheet?.emoji || '✍️';
+
+      const headerIcon = document.getElementById('activeSheetEmoji');
+      if (headerIcon) headerIcon.textContent = activeEmoji;
+
+      document.getElementById('chartSheetSubtitle').textContent = activeSheet
+        ? `Sheet: ${activeEmoji} ${activeSheet.name}`
+        : 'Breakdown for active sheet';
     }
 
     function switchSheet(sheetId) {
@@ -896,11 +956,12 @@
       renderSheetSwitcher();
       applyFilters();
       const s = sheets.find(x => x.id === sheetId);
-      if (s) showToast(`Switched to "${s.name}"`);
+      if (s) showToast(`Switched to "${s.emoji || '✍️'} ${s.name}"`);
     }
 
     function openSheetsModal() {
       renderManageSheetsList();
+      renderEmojiPresets('newSheetEmojiPresets', 'newSheetEmoji', '✍️');
       document.getElementById('sheetsModal').classList.remove('hidden');
     }
 
@@ -910,34 +971,42 @@
 
     function renderManageSheetsList() {
       const list = document.getElementById('manageSheetsList');
-      list.innerHTML = sheets.map(s => `
-        <div class="px-3.5 py-2.5 flex items-center justify-between bg-white gap-2">
-          <button onclick="window.app.switchSheet('${s.id}'); window.app.closeSheetsModal();" class="text-sm font-medium text-left truncate ${s.id === activeSheetId ? 'text-blue-700 font-semibold' : 'text-notion-text'}">
-            ${s.id === activeSheetId ? '● ' : ''}${escapeHtml(s.name)}
-          </button>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="window.app.openRenameSheet('${s.id}', '${escapeHtml(s.name)}')" class="text-xs text-notion-muted hover:text-notion-text font-medium">Rename</button>
-            ${sheets.length > 1 ? `<button onclick="window.app.confirmDeleteSheet('${s.id}', '${escapeHtml(s.name)}')" class="text-xs text-rose-600 hover:underline font-medium">Delete</button>` : ''}
+      list.innerHTML = sheets.map(s => {
+        const icon = s.emoji || '✍️';
+        return `
+          <div class="px-3.5 py-2.5 flex items-center justify-between bg-white gap-2">
+            <button onclick="window.app.switchSheet('${s.id}'); window.app.closeSheetsModal();" class="text-sm font-medium text-left truncate ${s.id === activeSheetId ? 'text-blue-700 font-semibold' : 'text-notion-text'}">
+              ${s.id === activeSheetId ? '● ' : ''}${icon} ${escapeHtml(s.name)}
+            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="window.app.openRenameSheet('${s.id}', '${escapeHtml(s.name)}', '${escapeHtml(icon)}')" class="text-xs text-notion-muted hover:text-notion-text font-medium">Rename</button>
+              ${sheets.length > 1 ? `<button onclick="window.app.confirmDeleteSheet('${s.id}', '${escapeHtml(s.name)}')" class="text-xs text-rose-600 hover:underline font-medium">Delete</button>` : ''}
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function createSheet(e) {
       e.preventDefault();
       if (!currentUser) return;
       const input = document.getElementById('newSheetName');
+      const emojiInput = document.getElementById('newSheetEmoji');
       const name = input.value.trim();
+      const emoji = (emojiInput?.value || '✍️').trim() || '✍️';
       if (!name) return;
-      const ref = await addDoc(userCol('sheets'), { name, createdAt: Date.now() });
+
+      const ref = await addDoc(userCol('sheets'), { name, emoji, createdAt: Date.now() });
       activeSheetId = ref.id;
       input.value = '';
-      showToast(`Created "${name}"`);
+      if (emojiInput) emojiInput.value = '✍️';
+      showToast(`Created "${emoji} ${name}"`);
     }
 
-    function openRenameSheet(id, currentName) {
+    function openRenameSheet(id, currentName, currentEmoji = '✍️') {
       renameTargetSheetId = id;
       document.getElementById('renameSheetInput').value = currentName;
+      renderEmojiPresets('renameSheetEmojiPresets', 'renameSheetEmoji', currentEmoji || '✍️');
       document.getElementById('renameSheetModal').classList.remove('hidden');
     }
 
@@ -950,10 +1019,12 @@
       e.preventDefault();
       if (!currentUser || !renameTargetSheetId) return;
       const name = document.getElementById('renameSheetInput').value.trim();
+      const emoji = (document.getElementById('renameSheetEmoji')?.value || '✍️').trim() || '✍️';
       if (!name) return;
-      await updateDoc(userDoc('sheets', renameTargetSheetId), { name });
+
+      await updateDoc(userDoc('sheets', renameTargetSheetId), { name, emoji });
       closeRenameSheet();
-      showToast('Sheet renamed');
+      showToast('Sheet updated');
     }
 
     function confirmDeleteSheet(id, name) {
@@ -1631,6 +1702,13 @@
     };
 
     updateDatePresetButtons();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch((err) => console.warn('SW registration failed:', err));
+      });
+    }
   </script>
 </body>
 </html>
