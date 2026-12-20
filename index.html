@@ -520,8 +520,8 @@
 
       <div class="p-5 space-y-4">
         <form onsubmit="window.app.addCategory(event)" class="flex items-center gap-2">
-          <input type="text" id="newCategoryName" required placeholder="New category..." class="flex-1 px-3 py-2 rounded-lg border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
-          <select id="newCategoryColor" class="shrink-0 px-2.5 py-2 rounded-lg border border-notion-border text-sm bg-white">
+          <input type="text" id="newCategoryName" required placeholder="New category..." class="flex-1 min-w-0 w-0 px-2.5 py-2 rounded-lg border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+          <select id="newCategoryColor" class="w-24 sm:w-28 shrink-0 px-2 py-2 rounded-lg border border-notion-border text-xs sm:text-sm bg-white">
             <option value="blue">Blue</option>
             <option value="gray">Gray</option>
             <option value="pink">Pink</option>
@@ -531,7 +531,7 @@
             <option value="orange">Orange</option>
             <option value="green">Green</option>
           </select>
-          <button type="submit" class="shrink-0 px-3.5 py-2 rounded-lg bg-[#37352f] text-white text-sm font-medium hover:bg-[#24231f] transition">Add</button>
+          <button type="submit" class="shrink-0 px-3 py-2 rounded-lg bg-[#37352f] text-white text-xs sm:text-sm font-medium hover:bg-[#24231f] transition">Add</button>
         </form>
 
         <div id="manageCategoriesList" class="divide-y divide-notion-border max-h-64 overflow-y-auto border border-notion-border rounded-xl"></div>
