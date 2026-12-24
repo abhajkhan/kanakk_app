@@ -545,7 +545,7 @@
       <h3 id="confirmTitle" class="text-base font-semibold text-notion-text">Confirm Action</h3>
       <p id="confirmMessage" class="text-sm text-notion-muted mt-1.5 leading-relaxed">Are you sure?</p>
       <div class="flex items-center justify-end gap-2 mt-5">
-        <button onclick="window.app.closeConfirm()" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
+        <button id="confirmCancelBtn" onclick="window.app.closeConfirm()" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
         <button id="confirmActionBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition">Delete</button>
       </div>
     </div>
@@ -601,6 +601,10 @@
       setDoc,
       updateDoc,
       deleteDoc,
+      query,
+      where,
+      getDocsFromServer,
+      writeBatch,
       onSnapshot,
       enableIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -698,6 +702,7 @@
     let formCategories = new Set();
     let renameTargetSheetId = null;
     let confirmCallback = null;
+    let confirmPending = false;
 
     let calendarYear = new Date().getFullYear();
     let calendarMonth = new Date().getMonth();
@@ -747,6 +752,7 @@
     }
 
     function openConfirm(title, message, btnText, onConfirm) {
+      if (confirmPending) return;
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
       document.getElementById('confirmActionBtn').textContent = btnText;
@@ -755,15 +761,32 @@
     }
 
     function closeConfirm() {
+      if (confirmPending) return;
       document.getElementById('confirmModal').classList.add('hidden');
       confirmCallback = null;
     }
 
     document.getElementById('confirmActionBtn').addEventListener('click', async () => {
-      if (confirmCallback) {
-        const fn = confirmCallback;
-        closeConfirm();
+      if (!confirmCallback || confirmPending) return;
+      const fn = confirmCallback;
+      const button = document.getElementById('confirmActionBtn');
+      const originalText = button.textContent;
+      const cancel = document.getElementById('confirmCancelBtn');
+      confirmPending = true;
+      button.disabled = true;
+      cancel.disabled = true;
+      button.textContent = 'Working…';
+      try {
         await fn();
+      } catch (err) {
+        console.error('Confirmed action failed:', err);
+        showToast('Action failed. Check your connection or permissions and retry.');
+      } finally {
+        confirmPending = false;
+        button.disabled = false;
+        cancel.disabled = false;
+        button.textContent = originalText;
+        closeConfirm();
       }
     });
 
@@ -975,16 +998,31 @@
         const icon = s.emoji || '✍️';
         return `
           <div class="px-3.5 py-2.5 flex items-center justify-between bg-white gap-2">
-            <button onclick="window.app.switchSheet('${s.id}'); window.app.closeSheetsModal();" class="text-sm font-medium text-left truncate ${s.id === activeSheetId ? 'text-blue-700 font-semibold' : 'text-notion-text'}">
-              ${s.id === activeSheetId ? '● ' : ''}${icon} ${escapeHtml(s.name)}
+            <button type="button" data-action="switch" data-sheet-id="${escapeHtml(s.id)}" class="text-sm font-medium text-left truncate ${s.id === activeSheetId ? 'text-blue-700 font-semibold' : 'text-notion-text'}">
+              ${s.id === activeSheetId ? '● ' : ''}${escapeHtml(icon)} ${escapeHtml(s.name)}
             </button>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="window.app.openRenameSheet('${s.id}', '${escapeHtml(s.name)}', '${escapeHtml(icon)}')" class="text-xs text-notion-muted hover:text-notion-text font-medium">Rename</button>
-              ${sheets.length > 1 ? `<button onclick="window.app.confirmDeleteSheet('${s.id}', '${escapeHtml(s.name)}')" class="text-xs text-rose-600 hover:underline font-medium">Delete</button>` : ''}
+              <button type="button" data-action="rename" data-sheet-id="${escapeHtml(s.id)}" class="text-xs text-notion-muted hover:text-notion-text font-medium">Rename</button>
+              ${sheets.length > 1 ? `<button type="button" data-action="delete" data-sheet-id="${escapeHtml(s.id)}" class="text-xs text-rose-600 hover:underline font-medium">Delete</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
+      list.onclick = (event) => {
+        const button = event.target.closest('button[data-sheet-id]');
+        if (!button || !list.contains(button)) return;
+        const sheet = sheets.find(s => s.id === button.dataset.sheetId);
+        if (!sheet) return;
+
+        if (button.dataset.action === 'switch') {
+          switchSheet(sheet.id);
+          closeSheetsModal();
+        } else if (button.dataset.action === 'rename') {
+          openRenameSheet(sheet.id, sheet.name, sheet.emoji);
+        } else if (button.dataset.action === 'delete') {
+          confirmDeleteSheet(sheet.id);
+        }
+      };
     }
 
     async function createSheet(e) {
@@ -1027,17 +1065,43 @@
       showToast('Sheet updated');
     }
 
-    function confirmDeleteSheet(id, name) {
+    function confirmDeleteSheet(id) {
+      const sheet = sheets.find(s => s.id === id);
+      if (!currentUser || !sheet) return;
+      if (sheets.length <= 1) {
+        showToast('Keep at least one sheet. Create another sheet first.');
+        return;
+      }
+      const uid = currentUser.uid;
+      const name = sheet.name;
       openConfirm(
         'Delete Sheet?',
         `Are you sure you want to delete "${name}" and all expenses inside it? This cannot be undone.`,
         'Delete Sheet',
         async () => {
-          const items = allExpenses.filter(e => e.sheetId === id);
-          for (const item of items) {
-            await deleteDoc(userDoc('expenses', item.id));
+          if (currentUser?.uid !== uid || !sheets.some(s => s.id === id)) {
+            showToast('Sheet is no longer available.');
+            return;
           }
-          await deleteDoc(userDoc('sheets', id));
+          if (sheets.length <= 1) {
+            showToast('Keep at least one sheet. Create another sheet first.');
+            return;
+          }
+
+          // Use the server's records, not a possibly incomplete local snapshot.
+          const sheetRef = userDoc('sheets', id);
+          const items = await getDocsFromServer(query(userCol('expenses'), where('sheetId', '==', id)));
+          const refs = items.docs.map(item => item.ref);
+          refs.push(sheetRef);
+
+          // Delete in batches, keeping the sheet itself in the final batch.
+          // If a large deletion fails partway through, the sheet remains for retry.
+          for (let i = 0; i < refs.length; i += 400) {
+            if (currentUser?.uid !== uid) throw new Error('Account changed during deletion');
+            const batch = writeBatch(db);
+            refs.slice(i, i + 400).forEach(ref => batch.delete(ref));
+            await batch.commit();
+          }
           showToast(`Deleted "${name}"`);
         }
       );
