@@ -1,37 +1,61 @@
-const CACHE_NAME = 'kanakk-v2';
-const ASSETS = ['./', './index.html', './manifest.json'];
+// Increment the cache version whenever deployable frontend assets change.
+const CACHE_NAME = 'kanakk-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './css/styles.css',
+  './js/constants.js',
+  './js/features/auth.js',
+  './js/features/categories.js',
+  './js/features/csv.js',
+  './js/features/filters.js',
+  './js/features/records.js',
+  './js/features/sheets.js',
+  './js/main.js',
+  './js/services/firebase.js',
+  './js/services/sync.js',
+  './js/state.js',
+  './js/tailwind-config.js',
+  './js/ui/category-style.js',
+  './js/ui/feedback.js',
+  './js/utils/csv.js',
+  './js/utils/format.js',
+  './js/views/calendar.js',
+  './js/views/index.js',
+  './js/views/list.js',
+  './js/views/overview.js',
+];
+const ASSET_URLS = new Set(ASSETS.map(asset => new URL(asset, self.registration.scope).href));
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(ASSETS.map(asset => new Request(
+        new URL(asset, self.registration.scope), { cache: 'reload' }
+      ))))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith('kanakk-v') && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== location.origin) return; // Don't cache Firebase API calls
-
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET' || !ASSET_URLS.has(event.request.url)) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networked = fetch(event.request)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networked;
-    })
+    caches.open(CACHE_NAME)
+      .then(cache => cache.match(event.request))
+      .then(cached => cached || fetch(event.request))
   );
 });
