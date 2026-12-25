@@ -1,78 +1,66 @@
 import { state } from '../state.js';
-import { addDoc, setDoc, onSnapshot, userCol, userDoc } from './firebase.js';
-import { DEFAULT_CATEGORIES } from '../constants.js';
+import { addDoc, onSnapshot, userCol } from './firebase.js';
 import { showToast } from '../ui/feedback.js';
-import { renderSheetSwitcher, renderManageSheetsList } from '../features/sheets.js';
-import { renderCategoryFilterBar, applyFilters } from '../features/filters.js';
-import { renderManageCategoriesList } from '../features/categories.js';
-import { renderFormCategoryPills } from '../features/records.js';
+import { refreshActiveSheet, selectActiveSheet } from '../features/sheets.js';
 
 let unsubSheets = null;
-let unsubCategories = null;
+let unsubLegacyCategories = null;
 let unsubExpenses = null;
 
 function detachDataListeners() {
   if (unsubSheets) { unsubSheets(); unsubSheets = null; }
-  if (unsubCategories) { unsubCategories(); unsubCategories = null; }
+  if (unsubLegacyCategories) { unsubLegacyCategories(); unsubLegacyCategories = null; }
   if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
   state.sheets = [];
-  state.categories = [];
+  state.legacyCategories = [];
   state.allExpenses = [];
-  state.activeSheetId = null;
+  state.filteredRecords = [];
+  state.activeTagFilters.clear();
+  selectActiveSheet(null);
 }
 
 function attachDataListeners() {
   detachDataListeners();
   if (!state.currentUser) return;
+  const uid = state.currentUser.uid;
 
-  // 1. Sheets listener
-  unsubSheets = onSnapshot(userCol('sheets'), async (snapshot) => {
+  let creatingDefault = false;
+  unsubSheets = onSnapshot(userCol('sheets'), { includeMetadataChanges: true }, async snapshot => {
+    if (state.currentUser?.uid !== uid) return;
     if (snapshot.empty) {
-      // Auto-create default sheet
-      const ref = await addDoc(userCol('sheets'), {
-        name: 'Personal Expenses',
-        emoji: '✍️',
-        createdAt: Date.now(),
-      });
-      state.activeSheetId = ref.id;
+      // Do not create a default sheet from an unconfirmed empty offline cache.
+      if (snapshot.metadata?.fromCache || creatingDefault) return;
+      creatingDefault = true;
+      try {
+        await addDoc(userCol('sheets'), { name: 'Personal Expenses', emoji: '✍️', tags: [], createdAt: Date.now() });
+      } catch (err) {
+        showToast('Could not create the default sheet');
+        console.error(err);
+      } finally { creatingDefault = false; }
       return;
     }
     state.sheets = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    if (!state.activeSheetId || !state.sheets.some(s => s.id === state.activeSheetId)) {
-      state.activeSheetId = state.sheets[0].id;
-    }
-    renderSheetSwitcher();
-    renderManageSheetsList();
-    applyFilters();
-  }, (err) => {
+    const next = state.sheets.some(s => s.id === state.activeSheetId) ? state.activeSheetId : state.sheets[0].id;
+    selectActiveSheet(next);
+  }, err => {
     showToast('Sync error (sheets)');
     console.error(err);
   });
 
-  // 2. Categories listener
-  unsubCategories = onSnapshot(userCol('categories'), async (snapshot) => {
-    if (snapshot.empty) {
-      // Seed default categories matching Notion palette
-      for (const c of DEFAULT_CATEGORIES) {
-        await setDoc(userDoc('categories', c.name.toLowerCase().replace(/[^a-z0-9]/g, '_')), c);
-      }
-      return;
-    }
-    state.categories = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
-    renderCategoryFilterBar();
-    renderManageCategoriesList();
-    renderFormCategoryPills();
-    applyFilters();
-  }, (err) => {
-    showToast('Sync error (categories)');
-    console.error(err);
+  // Read-only legacy palette; new tags are stored exclusively on their sheet.
+  unsubLegacyCategories = onSnapshot(userCol('categories'), snapshot => {
+    if (state.currentUser?.uid !== uid) return;
+    state.legacyCategories = snapshot.docs.map(d => d.data());
+    refreshActiveSheet();
+  }, err => {
+    console.warn('Legacy tag palette unavailable', err);
   });
 
-  // 3. Expenses listener
-  unsubExpenses = onSnapshot(userCol('expenses'), (snapshot) => {
+  unsubExpenses = onSnapshot(userCol('expenses'), snapshot => {
+    if (state.currentUser?.uid !== uid) return;
     state.allExpenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-    applyFilters();
-  }, (err) => {
+    refreshActiveSheet();
+  }, err => {
     showToast('Sync error (expenses)');
     console.error(err);
   });

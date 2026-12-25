@@ -1,7 +1,7 @@
 # Kanakk App
 
 A mobile-friendly expense tracker with Google/email sign-in, Firestore sync,
-multiple expense sheets, categories, list/chart/calendar views, CSV import/export,
+multiple expense sheets, sheet-specific tags, list/chart/calendar views, CSV import/export,
 and PWA installation.
 
 ## Project structure
@@ -13,15 +13,16 @@ css/
 js/
   main.js                # Application entry point and event routing
   tailwind-config.js     # Tailwind CDN theme configuration
-  constants.js           # Default categories, colors and sheet emojis
+  constants.js           # Colors and sheet emojis
   state.js               # Shared session, records, filters and view state
   services/
     firebase.js          # Firebase initialization and user-scoped collection paths
     sync.js              # Firestore snapshot subscriptions and UI refresh
+    sheet-tags.js        # Transactional sheet tag catalogue updates
   features/
     auth.js              # Sign-in, sign-up, sign-out and profile
     sheets.js            # Sheet switching, create, rename and delete
-    categories.js        # Category management
+    tags.js              # Sheet-specific tag management
     records.js           # Expense/income forms and CRUD
     filters.js           # Search, filter, sort and summary calculations
     csv.js               # CSV file import/export workflow
@@ -32,10 +33,11 @@ js/
     calendar.js          # Calendar navigation and daily records
   ui/
     feedback.js          # Toasts and confirmation dialog
-    category-style.js    # Category palette lookup
+    tag-style.js         # Sheet-specific tag palette lookup
   utils/
     format.js            # Currency, dates and safe HTML display values
     csv.js               # CSV parsing and Notion date conversion
+    tags.js              # Pure tag helpers and legacy compatibility
 tests/                   # Dependency-free Node tests
 manifest.json            # PWA metadata
 sw.js                    # Versioned app-shell cache
@@ -92,3 +94,23 @@ not a guarantee of full offline operation.
 
 The refactor retains the original Firebase project, collection/document layout,
 SDK version and no-build deployment. No database migration is required.
+
+
+## Sheet-specific tags
+
+Each sheet stores its own `tags` array of { name, color } objects. New sheets
+start empty and tags are optional. Income and Expense are transaction types,
+not tags. For compatibility, expense documents continue to use the existing
+`categories` array (tag names) and `tag` field (transaction type).
+
+Legacy sheets without a tags array derive their available tags from their own
+existing records, using colors from the old global categories collection. The
+first tag mutation persists the local catalogue transactionally, without
+changing old expense documents or the global collection. Unused legacy global
+tags are not automatically copied; add them to a sheet when needed. Removing
+a tag from a catalogue never removes it from historical records. Historical
+tags remain filterable, and a deleted tag can be re-added.
+
+CSV export uses Tags and Type columns; import also accepts the legacy Category
+and Tags format. Imported tag definitions are added to the target sheet only.
+Tag catalogue changes require an online Firestore transaction.

@@ -25,3 +25,40 @@ function parseNotionDate(str) {
 }
 
 export { parseCSVLine, parseNotionDate };
+
+// New exports use Tags + Type; legacy exports use Category + Tags (type).
+export function parseExpenseCSV(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(line => line.trim());
+  if (lines.length < 2) return [];
+  const headers = parseCSVLine(lines[0]).map(header => header.trim().toLowerCase());
+  const column = predicate => headers.findIndex(predicate);
+  const nameIndex = column(h => h === 'name');
+  const amountIndex = column(h => h.startsWith('amount'));
+  const dateIndex = column(h => h.startsWith('date'));
+  const notesIndex = column(h => h === 'notes');
+  const legacyCategoryIndex = column(h => h.startsWith('category') || h === 'categories');
+  const typeIndex = column(h => h === 'type' || h === 'transaction type');
+  const tagsIndex = column(h => h === 'tags' || h === 'tag');
+  if (nameIndex < 0 || amountIndex < 0) throw new Error('CSV requires Name and Amount columns');
+  const classificationIndex = typeIndex >= 0 ? typeIndex : (legacyCategoryIndex >= 0 ? tagsIndex : -1);
+  const labelsIndex = legacyCategoryIndex >= 0 ? legacyCategoryIndex : tagsIndex;
+  return lines.slice(1).map(line => {
+    const cols = parseCSVLine(line);
+    const rawAmount = parseFloat((cols[amountIndex] || '0').replace(/[₹,\s]/g, ''));
+    const amount = Number.isFinite(rawAmount) ? rawAmount : 0;
+    const type = (cols[classificationIndex] || '').trim().toLowerCase();
+    const tag = type === 'income' || (amount > 0 && type !== 'expense') ? 'Income' : 'Expense';
+    return {
+      name: (cols[nameIndex] || '').trim() || 'Untitled',
+      amount: tag === 'Expense' ? -Math.abs(amount) : Math.abs(amount),
+      categories: (cols[labelsIndex] || '').split(',').map(name => name.trim()).filter(Boolean),
+      date: parseNotionDate(cols[dateIndex]),
+      tag,
+      notes: cols[notesIndex] || '',
+    };
+  });
+}
+
+export function quoteCSVField(value) {
+  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+}

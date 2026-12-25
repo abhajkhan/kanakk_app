@@ -1,6 +1,8 @@
 import { state } from '../state.js';
 import { formatINR, escapeHtml } from '../utils/format.js';
-import { getCategoryStyle } from '../ui/category-style.js';
+import { getTagStyle } from '../ui/tag-style.js';
+import { recordTags, tagKey } from '../utils/tags.js';
+import { getFilterTags } from '../services/sheet-tags.js';
 
 function renderOverviewChart() {
   const totals = new Map();
@@ -10,14 +12,16 @@ function renderOverviewChart() {
     if (r.tag === 'Income' || r.amount > 0) return;
     const val = Math.abs(r.amount);
     grandTotal += val;
-    const cats = (r.categories && r.categories.length) ? r.categories : ['Others'];
-    cats.forEach(c => totals.set(c, (totals.get(c) || 0) + val));
+    const names = recordTags(r);
+    const keys = names.length ? new Set(names.map(tagKey)) : [''];
+    for (const key of keys) totals.set(key, (totals.get(key) || 0) + val);
   });
 
   document.getElementById('chartTotalLabel').textContent = `Total Expense: ${formatINR(grandTotal)}`;
+  const labels = new Map(getFilterTags().map(tag => [tagKey(tag.name), tag.name]));
   const entries = Array.from(totals.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   const chartContainer = document.getElementById('barChartContainer');
-  const listContainer = document.getElementById('categoryBreakdownList');
+  const listContainer = document.getElementById('tagBreakdownList');
 
   if (entries.length === 0) {
     chartContainer.innerHTML = `<div class="py-12 text-center text-sm text-notion-muted">No expense data for active filters</div>`;
@@ -42,13 +46,13 @@ function renderOverviewChart() {
     const h = Math.max((val / maxVal) * chartHeight, 4);
     const x = leftPad + 16 + idx * (barWidth + gap);
     const y = topPad + chartHeight - h;
-    const style = getCategoryStyle(cat);
+    const style = getTagStyle(cat);
     const shortVal = val >= 1000 ? `₹${(val / 1000).toFixed(1)}k` : `₹${Math.round(val)}`;
     svg += `
-      <g class="transition-opacity hover:opacity-85 cursor-pointer" data-click="toggleCategoryFilter" data-value="${escapeHtml(cat)}">
+      <g class="transition-opacity hover:opacity-85 cursor-pointer" data-click="toggleTagFilter" data-value="${escapeHtml(cat)}">
         <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="5" fill="${style.bar}" />
         <text x="${x + barWidth / 2}" y="${y - 7}" text-anchor="middle" font-size="11" font-weight="600" fill="#37352f">${shortVal}</text>
-        <text x="${x + barWidth / 2}" y="${topPad + chartHeight + 18}" text-anchor="end" transform="rotate(-28 ${x + barWidth / 2} ${topPad + chartHeight + 18})" font-size="11" fill="#575652">${escapeHtml(cat)}</text>
+        <text x="${x + barWidth / 2}" y="${topPad + chartHeight + 18}" text-anchor="end" transform="rotate(-28 ${x + barWidth / 2} ${topPad + chartHeight + 18})" font-size="11" fill="#575652">${escapeHtml(labels.get(cat) || (cat ? cat : "Untagged"))}</text>
       </g>
     `;
   });
@@ -56,11 +60,11 @@ function renderOverviewChart() {
   chartContainer.innerHTML = svg;
 
   listContainer.innerHTML = [...entries].sort((a, b) => b[1] - a[1]).map(([cat, val]) => {
-    const style = getCategoryStyle(cat);
+    const style = getTagStyle(cat);
     const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : '0.0';
     return `
       <div class="px-4 py-3 flex items-center justify-between gap-3">
-        <span style="background:${style.bg};color:${style.text};border-color:${style.border};" class="px-2.5 py-0.5 rounded-full text-xs font-medium border">${escapeHtml(cat)}</span>
+        <span style="background:${style.bg};color:${style.text};border-color:${style.border};" class="px-2.5 py-0.5 rounded-full text-xs font-medium border">${escapeHtml(labels.get(cat) || (cat ? cat : "Untagged"))}</span>
         <div class="flex items-center gap-3 tabular-nums">
           <span class="text-xs text-notion-muted">${pct}%</span>
           <span class="text-sm font-semibold text-notion-text">${formatINR(val)}</span>

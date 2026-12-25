@@ -1,6 +1,7 @@
 import { state } from '../state.js';
 import { todayISO, isoOffsetDays, formatINR, formatDateDisplay, escapeHtml } from '../utils/format.js';
-import { getCategoryStyle } from '../ui/category-style.js';
+import { getTagStyle } from '../ui/tag-style.js';
+import { recordTags } from '../utils/tags.js';
 
 const collapsedGroups = new Set();
 
@@ -67,8 +68,8 @@ function renderGroupedList() {
 
 function renderRecordRow(r) {
   const isIncome = r.tag === 'Income' || r.amount > 0;
-  const pills = (r.categories || []).map(c => {
-    const s = getCategoryStyle(c);
+  const pills = recordTags(r).map(c => {
+    const s = getTagStyle(c, r.sheetId);
     return `<span style="background:${s.bg};color:${s.text};border-color:${s.border};" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border">${escapeHtml(c)}</span>`;
   }).join('');
 
