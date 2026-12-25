@@ -19,51 +19,9 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-          },
-          colors: {
-            notion: {
-              bg: '#ffffff',
-              sidebar: '#f7f7f5',
-              hover: '#f1f1ef',
-              border: '#e9e9e7',
-              text: '#37352f',
-              muted: '#787774',
-              subtle: '#9b9a97',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <script src="./js/tailwind-config.js"></script>
 
-  <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body {
-      background-color: #ffffff;
-      color: #37352f;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-    .notion-shadow {
-      box-shadow: 0 1px 3px rgba(15, 15, 15, 0.05), 0 0 0 1px rgba(15, 15, 15, 0.06);
-    }
-    .modal-shadow {
-      box-shadow: 0 12px 32px rgba(15, 15, 15, 0.14), 0 0 0 1px rgba(15, 15, 15, 0.08);
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in-up { animation: fadeInUp 0.16s ease-out forwards; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-  </style>
+  <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="min-h-screen bg-white text-notion-text antialiased selection:bg-blue-100">
 
@@ -88,7 +46,7 @@
 
       <!-- Google Sign In -->
       <button
-        onclick="window.app.signInWithGoogle()"
+        data-click="signInWithGoogle"
         class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-white hover:bg-notion-hover border border-notion-border text-sm font-medium text-notion-text transition shadow-sm mb-4"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24">
@@ -108,11 +66,11 @@
 
       <!-- Email / Password Auth Tabs -->
       <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-notion-sidebar border border-notion-border mb-4">
-        <button id="authTabSignIn" onclick="window.app.setAuthMode('signin')" class="py-1.5 rounded-lg text-xs font-semibold bg-white text-notion-text shadow-sm transition">Sign In</button>
-        <button id="authTabSignUp" onclick="window.app.setAuthMode('signup')" class="py-1.5 rounded-lg text-xs font-medium text-notion-muted hover:text-notion-text transition">Create Account</button>
+        <button id="authTabSignIn" data-click="setAuthMode" data-value="signin" class="py-1.5 rounded-lg text-xs font-semibold bg-white text-notion-text shadow-sm transition">Sign In</button>
+        <button id="authTabSignUp" data-click="setAuthMode" data-value="signup" class="py-1.5 rounded-lg text-xs font-medium text-notion-muted hover:text-notion-text transition">Create Account</button>
       </div>
 
-      <form onsubmit="window.app.handleEmailAuth(event)" class="space-y-3">
+      <form data-submit="handleEmailAuth" class="space-y-3">
         <div>
           <label for="authEmail" class="block text-xs font-medium text-notion-muted mb-1">Email</label>
           <input type="email" id="authEmail" required placeholder="you@example.com" class="w-full px-3 py-2.5 rounded-xl border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400" />
@@ -150,14 +108,14 @@
             <div class="flex items-center gap-1.5 min-w-0">
               <select
                 id="sheetSwitcher"
-                onchange="window.app.switchSheet(this.value)"
+                data-change="switchSheet"
                 class="max-w-[160px] sm:max-w-[220px] font-semibold text-sm sm:text-base text-notion-text bg-transparent hover:bg-notion-hover rounded-lg px-2 py-1 border border-transparent hover:border-notion-border focus:outline-none truncate cursor-pointer"
                 title="Switch Expense Sheet"
               >
                 <!-- Populated dynamically -->
               </select>
               <button
-                onclick="window.app.openSheetsModal()"
+                data-click="openSheetsModal"
                 class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted hover:text-notion-text transition shrink-0"
                 title="Manage Sheets (Create / Rename / Delete)"
               >
@@ -183,7 +141,7 @@
             </div>
 
             <button
-              onclick="window.app.signOutUser()"
+              data-click="signOutUser"
               class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-notion-muted hover:text-rose-700 hover:bg-rose-50 border border-notion-border transition"
               title="Sign Out"
             >
@@ -196,7 +154,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
             <button
-              onclick="window.app.openRecordModal()"
+              data-click="openRecordModal"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#37352f] hover:bg-[#24231f] text-white text-xs sm:text-sm font-medium transition shadow-sm"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -204,14 +162,14 @@
             </button>
 
             <button
-              onclick="window.app.openSheetsModal()"
+              data-click="openSheetsModal"
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs sm:text-sm font-medium border border-notion-border transition"
             >
               <span>Sheets</span>
             </button>
 
             <button
-              onclick="window.app.openCategoriesModal()"
+              data-click="openCategoriesModal"
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs sm:text-sm font-medium border border-notion-border transition"
             >
               <span>Categories</span>
@@ -225,11 +183,11 @@
             >
               <svg class="w-3.5 h-3.5 text-notion-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
               <span>Import CSV</span>
-              <input type="file" accept=".csv,text/csv" class="hidden" onchange="window.app.handleCSVImport(event)" />
+              <input type="file" accept=".csv,text/csv" class="hidden" data-change="handleCSVImport" />
             </label>
 
             <button
-              onclick="window.app.exportCSV()"
+              data-click="exportCSV"
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs font-medium border border-notion-border transition"
               title="Export active sheet as CSV"
             >
@@ -269,26 +227,26 @@
               type="text"
               id="searchInput"
               placeholder="Search by name or notes..."
-              oninput="window.app.applyFilters()"
+              data-input="applyFilters"
               class="w-full pl-9 pr-3 py-2 rounded-lg border border-notion-border bg-white text-sm placeholder:text-notion-subtle focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
             />
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <select id="tagFilter" onchange="window.app.applyFilters()" class="px-3 py-2 rounded-lg border border-notion-border bg-white text-sm text-notion-text">
+            <select id="tagFilter" data-change="applyFilters" class="px-3 py-2 rounded-lg border border-notion-border bg-white text-sm text-notion-text">
               <option value="All">All Tags</option>
               <option value="Expense">Expense</option>
               <option value="Income">Income</option>
             </select>
 
-            <select id="sortSelect" onchange="window.app.applyFilters()" class="px-3 py-2 rounded-lg border border-notion-border bg-white text-sm text-notion-text">
+            <select id="sortSelect" data-change="applyFilters" class="px-3 py-2 rounded-lg border border-notion-border bg-white text-sm text-notion-text">
               <option value="date-desc">Date: Newest</option>
               <option value="date-asc">Date: Oldest</option>
               <option value="amount-desc">Amount: High to Low</option>
               <option value="amount-asc">Amount: Low to High</option>
             </select>
 
-            <button onclick="window.app.resetFilters()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-notion-muted hover:text-notion-text hover:bg-notion-hover transition">
+            <button data-click="resetFilters" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-notion-muted hover:text-notion-text hover:bg-notion-hover transition">
               Reset
             </button>
           </div>
@@ -297,14 +255,14 @@
         <!-- Date Presets + On or After -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs font-medium text-notion-muted mr-1">Date:</span>
-          <button data-preset="all" onclick="window.app.setDatePreset('all')" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">All Time</button>
-          <button data-preset="month" onclick="window.app.setDatePreset('month')" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">This Month</button>
-          <button data-preset="30days" onclick="window.app.setDatePreset('30days')" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">Last 30 Days</button>
-          <button data-preset="7days" onclick="window.app.setDatePreset('7days')" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">Last 7 Days</button>
+          <button data-preset="all" data-click="setDatePreset" data-value="all" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">All Time</button>
+          <button data-preset="month" data-click="setDatePreset" data-value="month" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">This Month</button>
+          <button data-preset="30days" data-click="setDatePreset" data-value="30days" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">Last 30 Days</button>
+          <button data-preset="7days" data-click="setDatePreset" data-value="7days" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">Last 7 Days</button>
 
           <div class="flex items-center gap-1.5 ml-auto sm:ml-2">
             <label for="dateFromInput" class="text-xs text-notion-muted whitespace-nowrap">On or after:</label>
-            <input type="date" id="dateFromInput" onchange="window.app.onManualDateChange()" class="px-2 py-1 rounded-md border border-notion-border text-xs bg-white text-notion-text" />
+            <input type="date" id="dateFromInput" data-change="onManualDateChange" class="px-2 py-1 rounded-md border border-notion-border text-xs bg-white text-notion-text" />
           </div>
         </div>
 
@@ -315,9 +273,9 @@
       <!-- View Switcher Bar -->
       <div class="flex items-center justify-between gap-3 py-4">
         <div class="hidden sm:inline-flex p-1 rounded-xl bg-notion-sidebar border border-notion-border" role="tablist">
-          <button id="tabList" onclick="window.app.switchView('list')" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📋 Table</button>
-          <button id="tabOverview" onclick="window.app.switchView('overview')" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📊 Overview</button>
-          <button id="tabCalendar" onclick="window.app.switchView('calendar')" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📅 Calendar</button>
+          <button id="tabList" data-click="switchView" data-value="list" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📋 Table</button>
+          <button id="tabOverview" data-click="switchView" data-value="overview" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📊 Overview</button>
+          <button id="tabCalendar" data-click="switchView" data-value="calendar" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📅 Calendar</button>
         </div>
 
         <div id="recordCountBadge" class="text-xs font-medium text-notion-muted tabular-nums">0 records</div>
@@ -367,11 +325,11 @@
           <div class="flex items-center justify-between mb-4">
             <h2 id="calendarMonthTitle" class="text-base sm:text-lg font-semibold text-notion-text">December 2026</h2>
             <div class="flex items-center gap-1.5">
-              <button onclick="window.app.changeCalendarMonth(-1)" class="p-2 rounded-lg hover:bg-notion-hover border border-notion-border text-notion-text transition" aria-label="Previous month">
+              <button data-click="changeCalendarMonth" data-value="-1" class="p-2 rounded-lg hover:bg-notion-hover border border-notion-border text-notion-text transition" aria-label="Previous month">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
               </button>
-              <button onclick="window.app.goCalendarToday()" class="px-3 py-1.5 rounded-lg hover:bg-notion-hover border border-notion-border text-xs font-medium text-notion-text transition">Today</button>
-              <button onclick="window.app.changeCalendarMonth(1)" class="p-2 rounded-lg hover:bg-notion-hover border border-notion-border text-notion-text transition" aria-label="Next month">
+              <button data-click="goCalendarToday" class="px-3 py-1.5 rounded-lg hover:bg-notion-hover border border-notion-border text-xs font-medium text-notion-text transition">Today</button>
+              <button data-click="changeCalendarMonth" data-value="1" class="p-2 rounded-lg hover:bg-notion-hover border border-notion-border text-notion-text transition" aria-label="Next month">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
               </button>
             </div>
@@ -386,7 +344,7 @@
         <div class="rounded-2xl border border-notion-border bg-white p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 id="calendarDayTitle" class="text-sm font-semibold text-notion-text">Select a day</h3>
-            <button onclick="window.app.openRecordModal(null, window.app.getSelectedCalendarDate())" class="px-2.5 py-1 rounded-lg bg-notion-hover hover:bg-notion-border text-xs font-medium text-notion-text transition">
+            <button data-click="addCalendarRecord" class="px-2.5 py-1 rounded-lg bg-notion-hover hover:bg-notion-border text-xs font-medium text-notion-text transition">
               + Add on this date
             </button>
           </div>
@@ -397,37 +355,37 @@
 
     <!-- Mobile Bottom Navigation Bar -->
     <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-notion-border grid grid-cols-4 h-14">
-      <button id="mTabList" onclick="window.app.switchView('list')" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
+      <button id="mTabList" data-click="switchView" data-value="list" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
         <span class="text-base leading-none">📋</span><span>Table</span>
       </button>
-      <button id="mTabOverview" onclick="window.app.switchView('overview')" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
+      <button id="mTabOverview" data-click="switchView" data-value="overview" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
         <span class="text-base leading-none">📊</span><span>Overview</span>
       </button>
-      <button id="mTabCalendar" onclick="window.app.switchView('calendar')" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
+      <button id="mTabCalendar" data-click="switchView" data-value="calendar" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
         <span class="text-base leading-none">📅</span><span>Calendar</span>
       </button>
-      <button onclick="window.app.openRecordModal()" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#37352f]">
+      <button data-click="openRecordModal" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#37352f]">
         <span class="w-6 h-6 rounded-full bg-[#37352f] text-white flex items-center justify-center text-sm leading-none">+</span><span>Add</span>
       </button>
     </nav>
   </div>
 
   <!-- ADD / EDIT RECORD MODAL -->
-  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) window.app.closeRecordModal()">
+  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeRecordModal" data-self>
     <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow animate-fade-in-up overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-notion-border">
         <h2 id="recordModalTitle" class="text-base font-semibold text-notion-text">Add Record</h2>
-        <button onclick="window.app.closeRecordModal()" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
+        <button data-click="closeRecordModal" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <form onsubmit="window.app.saveRecord(event)" class="p-5 space-y-4">
+      <form data-submit="saveRecord" class="p-5 space-y-4">
         <input type="hidden" id="recordId" />
 
         <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-notion-sidebar border border-notion-border">
-          <button type="button" id="tagBtnExpense" onclick="window.app.setFormTag('Expense')" class="py-2 rounded-lg text-sm font-medium transition">Expense</button>
-          <button type="button" id="tagBtnIncome" onclick="window.app.setFormTag('Income')" class="py-2 rounded-lg text-sm font-medium transition">Income</button>
+          <button type="button" id="tagBtnExpense" data-click="setFormTag" data-value="Expense" class="py-2 rounded-lg text-sm font-medium transition">Expense</button>
+          <button type="button" id="tagBtnIncome" data-click="setFormTag" data-value="Income" class="py-2 rounded-lg text-sm font-medium transition">Income</button>
         </div>
 
         <div>
@@ -449,7 +407,7 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-medium text-notion-muted">Categories</label>
-            <button type="button" onclick="window.app.openCategoriesModal()" class="text-xs text-blue-600 hover:underline font-medium">+ Manage</button>
+            <button type="button" data-click="openCategoriesModal" class="text-xs text-blue-600 hover:underline font-medium">+ Manage</button>
           </div>
           <div id="formCategoryPills" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto py-0.5"></div>
         </div>
@@ -460,9 +418,9 @@
         </div>
 
         <div class="flex items-center justify-between pt-2 border-t border-notion-border">
-          <button type="button" id="deleteRecordBtn" onclick="window.app.confirmDeleteRecord()" class="hidden px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 transition">Delete</button>
+          <button type="button" id="deleteRecordBtn" data-click="confirmDeleteRecord" class="hidden px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 transition">Delete</button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="window.app.closeRecordModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
+            <button type="button" data-click="closeRecordModal" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
             <button type="submit" class="px-5 py-2 rounded-lg bg-[#37352f] hover:bg-[#24231f] text-white text-sm font-medium transition shadow-sm">Save</button>
           </div>
         </div>
@@ -471,17 +429,17 @@
   </div>
 
   <!-- MANAGE SHEETS MODAL -->
-  <div id="sheetsModal" class="hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) window.app.closeSheetsModal()">
+  <div id="sheetsModal" class="hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeSheetsModal" data-self>
     <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow animate-fade-in-up overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-notion-border">
         <h2 class="text-base font-semibold text-notion-text">Manage Expense Sheets</h2>
-        <button onclick="window.app.closeSheetsModal()" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
+        <button data-click="closeSheetsModal" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
       <div class="p-5 space-y-4">
-        <form onsubmit="window.app.createSheet(event)" class="space-y-2.5">
+        <form data-submit="createSheet" class="space-y-2.5">
           <div class="flex items-center gap-2">
             <input
               type="text"
@@ -509,17 +467,17 @@
   </div>
 
   <!-- MANAGE CATEGORIES MODAL -->
-  <div id="categoriesModal" class="hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) window.app.closeCategoriesModal()">
+  <div id="categoriesModal" class="hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeCategoriesModal" data-self>
     <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow animate-fade-in-up overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-notion-border">
         <h2 class="text-base font-semibold text-notion-text">Manage Categories</h2>
-        <button onclick="window.app.closeCategoriesModal()" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
+        <button data-click="closeCategoriesModal" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
       <div class="p-5 space-y-4">
-        <form onsubmit="window.app.addCategory(event)" class="flex items-center gap-2">
+        <form data-submit="addCategory" class="flex items-center gap-2">
           <input type="text" id="newCategoryName" required placeholder="New category..." class="flex-1 min-w-0 w-0 px-2.5 py-2 rounded-lg border border-notion-border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
           <select id="newCategoryColor" class="w-24 sm:w-28 shrink-0 px-2 py-2 rounded-lg border border-notion-border text-xs sm:text-sm bg-white">
             <option value="blue">Blue</option>
@@ -545,7 +503,7 @@
       <h3 id="confirmTitle" class="text-base font-semibold text-notion-text">Confirm Action</h3>
       <p id="confirmMessage" class="text-sm text-notion-muted mt-1.5 leading-relaxed">Are you sure?</p>
       <div class="flex items-center justify-end gap-2 mt-5">
-        <button id="confirmCancelBtn" onclick="window.app.closeConfirm()" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
+        <button id="confirmCancelBtn" data-click="closeConfirm" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
         <button id="confirmActionBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition">Delete</button>
       </div>
     </div>
@@ -555,7 +513,7 @@
   <div id="renameSheetModal" class="hidden fixed inset-0 z-[90] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl modal-shadow p-5 animate-fade-in-up">
       <h3 class="text-base font-semibold text-notion-text">Rename Sheet</h3>
-      <form onsubmit="window.app.submitRenameSheet(event)" class="mt-3 space-y-3">
+      <form data-submit="submitRenameSheet" class="mt-3 space-y-3">
         <div class="flex items-center gap-2">
           <input
             type="text"
@@ -569,7 +527,7 @@
         </div>
         <div id="renameSheetEmojiPresets" class="flex flex-wrap gap-1"></div>
         <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onclick="window.app.closeRenameSheet()" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
+          <button type="button" data-click="closeRenameSheet" class="px-4 py-2 rounded-lg text-sm font-medium text-notion-muted hover:bg-notion-hover transition">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-[#37352f] text-white text-sm font-medium hover:bg-[#24231f] transition">Save</button>
         </div>
       </form>
@@ -581,1198 +539,6 @@
     Saved
   </div>
 
-  <!-- FIREBASE & APP LOGIC -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      addDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      query,
-      where,
-      getDocsFromServer,
-      writeBatch,
-      onSnapshot,
-      enableIndexedDbPersistence
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // =========================================================================
-    // FIREBASE INITIALIZATION
-    // =========================================================================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'expense-tracker-pwa';
-    const firebaseConfig = typeof __firebase_config !== 'undefined'
-      ? JSON.parse(__firebase_config)
-      : {
-          apiKey: "AIzaSyD_Ermh9d0AKSq1na4MWVjQG3Le3t1U4fY",
-          authDomain: "my-expense-tracker-6bb84.firebaseapp.com",
-          projectId: "my-expense-tracker-6bb84",
-          storageBucket: "my-expense-tracker-6bb84.firebasestorage.app",
-          messagingSenderId: "974107350602",
-          appId: "1:974107350602:web:756d974f5c375172fb78b3"
-        };
-
-    const firebaseApp = initializeApp(firebaseConfig);
-    const auth = getAuth(firebaseApp);
-    const db = getFirestore(firebaseApp);
-
-    // Enable offline persistence for instant loads
-    enableIndexedDbPersistence(db).catch(() => {
-      // Ignored if multiple tabs open or unsupported browser context
-    });
-
-    // =========================================================================
-    // CONSTANTS & COLORS
-    // =========================================================================
-    const NOTION_COLORS = {
-      blue:   { bg: '#e7f3f8', text: '#23688f', bar: '#5b9bd5', border: '#cde6f2' },
-      gray:   { bg: '#f1f1ef', text: '#575652', bar: '#b4b3af', border: '#e3e2de' },
-      pink:   { bg: '#f9eaf1', text: '#993e69', bar: '#d47fa6', border: '#f0d2e0' },
-      purple: { bg: '#f3eef9', text: '#6940a5', bar: '#b78ce2', border: '#e2d6f3' },
-      red:    { bg: '#fdebec', text: '#b03d3a', bar: '#e06c68', border: '#f8d2d3' },
-      yellow: { bg: '#fbf3db', text: '#8f6916', bar: '#e6c25b', border: '#f4e4b5' },
-      orange: { bg: '#faebdd', text: '#9c5221', bar: '#d98c53', border: '#f2d3b8' },
-      green:  { bg: '#edf3ec', text: '#2f6a45', bar: '#64a87e', border: '#d2e4d0' },
-    };
-
-    const DEFAULT_CATEGORIES = [
-      { name: 'IV', color: 'blue' },
-      { name: 'Hostel', color: 'gray' },
-      { name: 'Credit', color: 'pink' },
-      { name: 'College', color: 'gray' },
-      { name: 'Rent & Bills', color: 'purple' },
-      { name: 'Others', color: 'red' },
-      { name: 'Food', color: 'yellow' },
-      { name: 'Travel', color: 'orange' },
-      { name: 'Allowance', color: 'green' },
-    ];
-
-    const SHEET_EMOJI_PRESETS = ['✍️', '💰', '🏠', '🍔', '🎓', '✈️', '🛒', '⚡', '🚗', '🎮', '💊', '🎉'];
-
-    function renderEmojiPresets(containerId, inputId, selectedEmoji = '✍️') {
-      const input = document.getElementById(inputId);
-      const presets = document.getElementById(containerId);
-      if (!input || !presets) return;
-
-      input.value = selectedEmoji || '✍️';
-      presets.innerHTML = SHEET_EMOJI_PRESETS.map(
-        (emoji) => `<button type="button" data-emoji="${emoji}" class="px-2 py-1 text-base rounded-md hover:bg-notion-hover transition">${emoji}</button>`
-      ).join('');
-
-      presets.onclick = (e) => {
-        const btn = e.target.closest('button[data-emoji]');
-        if (!btn) return;
-        input.value = btn.dataset.emoji;
-      };
-    }
-
-    // =========================================================================
-    // APP STATE
-    // =========================================================================
-    let currentUser = null;
-    let authMode = 'signin';
-    let unsubSheets = null;
-    let unsubCategories = null;
-    let unsubExpenses = null;
-
-    let sheets = [];
-    let activeSheetId = null;
-    let categories = [];
-    let allExpenses = [];
-    let filteredRecords = [];
-
-    let activeView = 'list';
-    let activeCategoryFilters = new Set();
-    let activeDatePreset = 'all';
-    let collapsedGroups = new Set();
-
-    let formTag = 'Expense';
-    let formCategories = new Set();
-    let renameTargetSheetId = null;
-    let confirmCallback = null;
-    let confirmPending = false;
-
-    let calendarYear = new Date().getFullYear();
-    let calendarMonth = new Date().getMonth();
-    let selectedCalendarDate = todayISO();
-
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
-    function todayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function isoOffsetDays(daysAgo) {
-      const d = new Date();
-      d.setDate(d.getDate() - daysAgo);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function formatINR(num) {
-      const abs = Math.abs(Number(num) || 0);
-      return '₹' + abs.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function formatDateDisplay(iso) {
-      if (!iso) return '';
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function getCategoryStyle(catName) {
-      const found = categories.find(c => c.name.toLowerCase() === String(catName).toLowerCase());
-      return NOTION_COLORS[found ? found.color : 'gray'] || NOTION_COLORS.gray;
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function openConfirm(title, message, btnText, onConfirm) {
-      if (confirmPending) return;
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
-      document.getElementById('confirmActionBtn').textContent = btnText;
-      confirmCallback = onConfirm;
-      document.getElementById('confirmModal').classList.remove('hidden');
-    }
-
-    function closeConfirm() {
-      if (confirmPending) return;
-      document.getElementById('confirmModal').classList.add('hidden');
-      confirmCallback = null;
-    }
-
-    document.getElementById('confirmActionBtn').addEventListener('click', async () => {
-      if (!confirmCallback || confirmPending) return;
-      const fn = confirmCallback;
-      const button = document.getElementById('confirmActionBtn');
-      const originalText = button.textContent;
-      const cancel = document.getElementById('confirmCancelBtn');
-      confirmPending = true;
-      button.disabled = true;
-      cancel.disabled = true;
-      button.textContent = 'Working…';
-      try {
-        await fn();
-      } catch (err) {
-        console.error('Confirmed action failed:', err);
-        showToast('Action failed. Check your connection or permissions and retry.');
-      } finally {
-        confirmPending = false;
-        button.disabled = false;
-        cancel.disabled = false;
-        button.textContent = originalText;
-        closeConfirm();
-      }
-    });
-
-    // Strict private path helper
-    function userCol(name) {
-      return collection(db, 'artifacts', appId, 'users', currentUser.uid, name);
-    }
-
-    function userDoc(name, id) {
-      return doc(db, 'artifacts', appId, 'users', currentUser.uid, name, id);
-    }
-
-    // =========================================================================
-    // AUTHENTICATION
-    // =========================================================================
-    onAuthStateChanged(auth, (user) => {
-      document.getElementById('authLoadingScreen').classList.add('hidden');
-      if (user) {
-        currentUser = user;
-        document.getElementById('authScreen').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-        updateProfileUI(user);
-        attachDataListeners();
-      } else {
-        currentUser = null;
-        detachDataListeners();
-        document.getElementById('appShell').classList.add('hidden');
-        document.getElementById('authScreen').classList.remove('hidden');
-      }
-    });
-
-    function updateProfileUI(user) {
-      const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
-      document.getElementById('userName').textContent = displayName;
-      document.getElementById('userEmail').textContent = user.email || '';
-
-      const img = document.getElementById('userAvatar');
-      const fallback = document.getElementById('userAvatarFallback');
-      if (user.photoURL) {
-        img.src = user.photoURL;
-        img.classList.remove('hidden');
-        fallback.classList.add('hidden');
-      } else {
-        img.classList.add('hidden');
-        fallback.classList.remove('hidden');
-        fallback.textContent = displayName.charAt(0).toUpperCase();
-      }
-    }
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      document.getElementById('authErrorBox').classList.add('hidden');
-      document.getElementById('authTabSignIn').className = mode === 'signin'
-        ? 'py-1.5 rounded-lg text-xs font-semibold bg-white text-notion-text shadow-sm transition'
-        : 'py-1.5 rounded-lg text-xs font-medium text-notion-muted hover:text-notion-text transition';
-      document.getElementById('authTabSignUp').className = mode === 'signup'
-        ? 'py-1.5 rounded-lg text-xs font-semibold bg-white text-notion-text shadow-sm transition'
-        : 'py-1.5 rounded-lg text-xs font-medium text-notion-muted hover:text-notion-text transition';
-      document.getElementById('authSubmitBtn').textContent = mode === 'signin' ? 'Sign In' : 'Create Account';
-    }
-
-    async function signInWithGoogle() {
-      try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        showAuthError(err.message);
-      }
-    }
-
-    async function handleEmailAuth(e) {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      document.getElementById('authErrorBox').classList.add('hidden');
-      try {
-        if (authMode === 'signin') {
-          await signInWithEmailAndPassword(auth, email, password);
-        } else {
-          await createUserWithEmailAndPassword(auth, email, password);
-        }
-      } catch (err) {
-        showAuthError(err.message);
-      }
-    }
-
-    function showAuthError(msg) {
-      const box = document.getElementById('authErrorBox');
-      box.textContent = msg.replace('Firebase: ', '');
-      box.classList.remove('hidden');
-    }
-
-    async function signOutUser() {
-      await signOut(auth);
-    }
-
-    // =========================================================================
-    // REAL-TIME FIRESTORE LISTENERS
-    // =========================================================================
-    function detachDataListeners() {
-      if (unsubSheets) { unsubSheets(); unsubSheets = null; }
-      if (unsubCategories) { unsubCategories(); unsubCategories = null; }
-      if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
-      sheets = [];
-      categories = [];
-      allExpenses = [];
-      activeSheetId = null;
-    }
-
-    function attachDataListeners() {
-      detachDataListeners();
-      if (!currentUser) return;
-
-      // 1. Sheets listener
-      unsubSheets = onSnapshot(userCol('sheets'), async (snapshot) => {
-        if (snapshot.empty) {
-          // Auto-create default sheet
-          const ref = await addDoc(userCol('sheets'), {
-            name: 'Personal Expenses',
-            emoji: '✍️',
-            createdAt: Date.now(),
-          });
-          activeSheetId = ref.id;
-          return;
-        }
-        sheets = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        if (!activeSheetId || !sheets.some(s => s.id === activeSheetId)) {
-          activeSheetId = sheets[0].id;
-        }
-        renderSheetSwitcher();
-        renderManageSheetsList();
-        applyFilters();
-      }, (err) => {
-        showToast('Sync error (sheets)');
-        console.error(err);
-      });
-
-      // 2. Categories listener
-      unsubCategories = onSnapshot(userCol('categories'), async (snapshot) => {
-        if (snapshot.empty) {
-          // Seed default categories matching Notion palette
-          for (const c of DEFAULT_CATEGORIES) {
-            await setDoc(userDoc('categories', c.name.toLowerCase().replace(/[^a-z0-9]/g, '_')), c);
-          }
-          return;
-        }
-        categories = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
-        renderCategoryFilterBar();
-        renderManageCategoriesList();
-        renderFormCategoryPills();
-        applyFilters();
-      }, (err) => {
-        showToast('Sync error (categories)');
-        console.error(err);
-      });
-
-      // 3. Expenses listener
-      unsubExpenses = onSnapshot(userCol('expenses'), (snapshot) => {
-        allExpenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        applyFilters();
-      }, (err) => {
-        showToast('Sync error (expenses)');
-        console.error(err);
-      });
-    }
-
-    // =========================================================================
-    // SHEET MANAGEMENT
-    // =========================================================================
-    function renderSheetSwitcher() {
-      const sel = document.getElementById('sheetSwitcher');
-      sel.innerHTML = sheets.map(s => {
-        const icon = s.emoji || '✍️';
-        return `<option value="${s.id}" ${s.id === activeSheetId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`;
-      }).join('');
-
-      const activeSheet = sheets.find(s => s.id === activeSheetId);
-      const activeEmoji = activeSheet?.emoji || '✍️';
-
-      const headerIcon = document.getElementById('activeSheetEmoji');
-      if (headerIcon) headerIcon.textContent = activeEmoji;
-
-      document.getElementById('chartSheetSubtitle').textContent = activeSheet
-        ? `Sheet: ${activeEmoji} ${activeSheet.name}`
-        : 'Breakdown for active sheet';
-    }
-
-    function switchSheet(sheetId) {
-      activeSheetId = sheetId;
-      renderSheetSwitcher();
-      applyFilters();
-      const s = sheets.find(x => x.id === sheetId);
-      if (s) showToast(`Switched to "${s.emoji || '✍️'} ${s.name}"`);
-    }
-
-    function openSheetsModal() {
-      renderManageSheetsList();
-      renderEmojiPresets('newSheetEmojiPresets', 'newSheetEmoji', '✍️');
-      document.getElementById('sheetsModal').classList.remove('hidden');
-    }
-
-    function closeSheetsModal() {
-      document.getElementById('sheetsModal').classList.add('hidden');
-    }
-
-    function renderManageSheetsList() {
-      const list = document.getElementById('manageSheetsList');
-      list.innerHTML = sheets.map(s => {
-        const icon = s.emoji || '✍️';
-        return `
-          <div class="px-3.5 py-2.5 flex items-center justify-between bg-white gap-2">
-            <button type="button" data-action="switch" data-sheet-id="${escapeHtml(s.id)}" class="text-sm font-medium text-left truncate ${s.id === activeSheetId ? 'text-blue-700 font-semibold' : 'text-notion-text'}">
-              ${s.id === activeSheetId ? '● ' : ''}${escapeHtml(icon)} ${escapeHtml(s.name)}
-            </button>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-action="rename" data-sheet-id="${escapeHtml(s.id)}" class="text-xs text-notion-muted hover:text-notion-text font-medium">Rename</button>
-              ${sheets.length > 1 ? `<button type="button" data-action="delete" data-sheet-id="${escapeHtml(s.id)}" class="text-xs text-rose-600 hover:underline font-medium">Delete</button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-      list.onclick = (event) => {
-        const button = event.target.closest('button[data-sheet-id]');
-        if (!button || !list.contains(button)) return;
-        const sheet = sheets.find(s => s.id === button.dataset.sheetId);
-        if (!sheet) return;
-
-        if (button.dataset.action === 'switch') {
-          switchSheet(sheet.id);
-          closeSheetsModal();
-        } else if (button.dataset.action === 'rename') {
-          openRenameSheet(sheet.id, sheet.name, sheet.emoji);
-        } else if (button.dataset.action === 'delete') {
-          confirmDeleteSheet(sheet.id);
-        }
-      };
-    }
-
-    async function createSheet(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const input = document.getElementById('newSheetName');
-      const emojiInput = document.getElementById('newSheetEmoji');
-      const name = input.value.trim();
-      const emoji = (emojiInput?.value || '✍️').trim() || '✍️';
-      if (!name) return;
-
-      const ref = await addDoc(userCol('sheets'), { name, emoji, createdAt: Date.now() });
-      activeSheetId = ref.id;
-      input.value = '';
-      if (emojiInput) emojiInput.value = '✍️';
-      showToast(`Created "${emoji} ${name}"`);
-    }
-
-    function openRenameSheet(id, currentName, currentEmoji = '✍️') {
-      renameTargetSheetId = id;
-      document.getElementById('renameSheetInput').value = currentName;
-      renderEmojiPresets('renameSheetEmojiPresets', 'renameSheetEmoji', currentEmoji || '✍️');
-      document.getElementById('renameSheetModal').classList.remove('hidden');
-    }
-
-    function closeRenameSheet() {
-      document.getElementById('renameSheetModal').classList.add('hidden');
-      renameTargetSheetId = null;
-    }
-
-    async function submitRenameSheet(e) {
-      e.preventDefault();
-      if (!currentUser || !renameTargetSheetId) return;
-      const name = document.getElementById('renameSheetInput').value.trim();
-      const emoji = (document.getElementById('renameSheetEmoji')?.value || '✍️').trim() || '✍️';
-      if (!name) return;
-
-      await updateDoc(userDoc('sheets', renameTargetSheetId), { name, emoji });
-      closeRenameSheet();
-      showToast('Sheet updated');
-    }
-
-    function confirmDeleteSheet(id) {
-      const sheet = sheets.find(s => s.id === id);
-      if (!currentUser || !sheet) return;
-      if (sheets.length <= 1) {
-        showToast('Keep at least one sheet. Create another sheet first.');
-        return;
-      }
-      const uid = currentUser.uid;
-      const name = sheet.name;
-      openConfirm(
-        'Delete Sheet?',
-        `Are you sure you want to delete "${name}" and all expenses inside it? This cannot be undone.`,
-        'Delete Sheet',
-        async () => {
-          if (currentUser?.uid !== uid || !sheets.some(s => s.id === id)) {
-            showToast('Sheet is no longer available.');
-            return;
-          }
-          if (sheets.length <= 1) {
-            showToast('Keep at least one sheet. Create another sheet first.');
-            return;
-          }
-
-          // Use the server's records, not a possibly incomplete local snapshot.
-          const sheetRef = userDoc('sheets', id);
-          const items = await getDocsFromServer(query(userCol('expenses'), where('sheetId', '==', id)));
-          const refs = items.docs.map(item => item.ref);
-          refs.push(sheetRef);
-
-          // Delete in batches, keeping the sheet itself in the final batch.
-          // If a large deletion fails partway through, the sheet remains for retry.
-          for (let i = 0; i < refs.length; i += 400) {
-            if (currentUser?.uid !== uid) throw new Error('Account changed during deletion');
-            const batch = writeBatch(db);
-            refs.slice(i, i + 400).forEach(ref => batch.delete(ref));
-            await batch.commit();
-          }
-          showToast(`Deleted "${name}"`);
-        }
-      );
-    }
-
-    // =========================================================================
-    // FILTERS & SUMMARIES
-    // =========================================================================
-    function renderCategoryFilterBar() {
-      const container = document.getElementById('categoryFilterBar');
-      let html = `<span class="text-xs font-medium text-notion-muted mr-1 shrink-0">Category:</span>`;
-      categories.forEach(cat => {
-        const s = NOTION_COLORS[cat.color] || NOTION_COLORS.gray;
-        const active = activeCategoryFilters.has(cat.name);
-        html += `
-          <button
-            onclick="window.app.toggleCategoryFilter('${escapeHtml(cat.name)}')"
-            style="background:${active ? s.bar : s.bg}; color:${active ? '#ffffff' : s.text}; border-color:${active ? s.bar : s.border};"
-            class="px-2.5 py-1 rounded-full text-xs font-medium border shrink-0 transition active:scale-95"
-          >${escapeHtml(cat.name)}</button>
-        `;
-      });
-      container.innerHTML = html;
-    }
-
-    function toggleCategoryFilter(name) {
-      if (activeCategoryFilters.has(name)) activeCategoryFilters.delete(name);
-      else activeCategoryFilters.add(name);
-      renderCategoryFilterBar();
-      applyFilters();
-    }
-
-    function setDatePreset(preset) {
-      activeDatePreset = preset;
-      const input = document.getElementById('dateFromInput');
-      if (preset === 'all') input.value = '';
-      else if (preset === 'month') {
-        const d = new Date();
-        input.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-      } else if (preset === '30days') input.value = isoOffsetDays(29);
-      else if (preset === '7days') input.value = isoOffsetDays(6);
-      updateDatePresetButtons();
-      applyFilters();
-    }
-
-    function onManualDateChange() {
-      activeDatePreset = 'custom';
-      updateDatePresetButtons();
-      applyFilters();
-    }
-
-    function updateDatePresetButtons() {
-      document.querySelectorAll('.date-preset-btn').forEach(btn => {
-        const isActive = btn.dataset.preset === activeDatePreset;
-        btn.className = isActive
-          ? 'date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border bg-[#37352f] text-white border-[#37352f] transition'
-          : 'date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border bg-white text-notion-muted border-notion-border hover:bg-notion-hover transition';
-      });
-    }
-
-    function resetFilters() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('tagFilter').value = 'All';
-      document.getElementById('sortSelect').value = 'date-desc';
-      document.getElementById('dateFromInput').value = '';
-      activeDatePreset = 'all';
-      activeCategoryFilters.clear();
-      updateDatePresetButtons();
-      renderCategoryFilterBar();
-      applyFilters();
-    }
-
-    function applyFilters() {
-      const search = document.getElementById('searchInput').value.trim().toLowerCase();
-      const tag = document.getElementById('tagFilter').value;
-      const sort = document.getElementById('sortSelect').value;
-      const dateFrom = document.getElementById('dateFromInput').value;
-
-      filteredRecords = allExpenses.filter(r => {
-        if (r.sheetId !== activeSheetId) return false;
-        if (search) {
-          const hay = `${r.name || ''} ${r.notes || ''}`.toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        if (tag !== 'All' && r.tag !== tag) return false;
-        if (dateFrom && r.date < dateFrom) return false;
-        if (activeCategoryFilters.size > 0) {
-          if (!(r.categories || []).some(c => activeCategoryFilters.has(c))) return false;
-        }
-        return true;
-      });
-
-      filteredRecords.sort((a, b) => {
-        if (sort === 'date-desc') return (b.date || '').localeCompare(a.date || '');
-        if (sort === 'date-asc') return (a.date || '').localeCompare(b.date || '');
-        if (sort === 'amount-desc') return Math.abs(b.amount) - Math.abs(a.amount);
-        if (sort === 'amount-asc') return Math.abs(a.amount) - Math.abs(b.amount);
-        return 0;
-      });
-
-      updateSummaries();
-      renderActiveView();
-    }
-
-    function updateSummaries() {
-      let income = 0, expense = 0;
-      filteredRecords.forEach(r => {
-        if (r.tag === 'Income' || r.amount > 0) income += Math.abs(r.amount);
-        else expense += Math.abs(r.amount);
-      });
-      const net = income - expense;
-
-      document.getElementById('summaryIncome').textContent = formatINR(income);
-      document.getElementById('summaryExpense').textContent = formatINR(expense);
-      const netEl = document.getElementById('summaryNet');
-      netEl.textContent = (net < 0 ? '-' : '') + formatINR(net);
-      netEl.className = `text-sm sm:text-lg font-semibold mt-0.5 tabular-nums truncate ${net < 0 ? 'text-rose-700' : 'text-notion-text'}`;
-      document.getElementById('recordCountBadge').textContent = `${filteredRecords.length} record${filteredRecords.length === 1 ? '' : 's'}`;
-
-      const tagVal = document.getElementById('tagFilter').value;
-      const sumVal = tagVal === 'Expense' ? expense : (tagVal === 'Income' ? income : Math.abs(net));
-      document.getElementById('footerSum').textContent = formatINR(sumVal);
-    }
-
-    // =========================================================================
-    // VIEW SWITCHER
-    // =========================================================================
-    function switchView(view) {
-      activeView = view;
-      document.getElementById('viewList').classList.toggle('hidden', view !== 'list');
-      document.getElementById('viewOverview').classList.toggle('hidden', view !== 'overview');
-      document.getElementById('viewCalendar').classList.toggle('hidden', view !== 'calendar');
-
-      const dMap = { list: 'tabList', overview: 'tabOverview', calendar: 'tabCalendar' };
-      Object.entries(dMap).forEach(([k, id]) => {
-        document.getElementById(id).className = k === view
-          ? 'view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 bg-white text-notion-text shadow-sm border border-notion-border/60'
-          : 'view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 text-notion-muted hover:text-notion-text';
-      });
-
-      const mMap = { list: 'mTabList', overview: 'mTabOverview', calendar: 'mTabCalendar' };
-      Object.entries(mMap).forEach(([k, id]) => {
-        document.getElementById(id).className = k === view
-          ? 'flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#37352f]'
-          : 'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-notion-subtle';
-      });
-
-      renderActiveView();
-    }
-
-    function renderActiveView() {
-      if (activeView === 'list') renderGroupedList();
-      else if (activeView === 'overview') renderOverviewChart();
-      else if (activeView === 'calendar') renderCalendar();
-    }
-
-    // =========================================================================
-    // VIEW 1: GROUPED LIST
-    // =========================================================================
-    function getGroupLabel(iso) {
-      if (!iso) return 'Undated';
-      const today = todayISO();
-      const yesterday = isoOffsetDays(1);
-      const sevenDaysAgo = isoOffsetDays(6);
-      if (iso === today) return 'Today';
-      if (iso === yesterday) return 'Yesterday';
-      if (iso >= sevenDaysAgo && iso < yesterday) return 'Last 7 days';
-      const [y, m] = iso.split('-').map(Number);
-      return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    }
-
-    function toggleGroup(label) {
-      if (collapsedGroups.has(label)) collapsedGroups.delete(label);
-      else collapsedGroups.add(label);
-      renderGroupedList();
-    }
-
-    function renderGroupedList() {
-      const container = document.getElementById('groupedListContainer');
-      if (filteredRecords.length === 0) {
-        container.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-notion-border py-14 text-center">
-            <div class="text-3xl mb-2">📭</div>
-            <p class="text-sm font-medium text-notion-text">No records in this sheet yet</p>
-            <p class="text-xs text-notion-muted mt-1">Click "+ Add Record" or "Import CSV" to get started</p>
-          </div>`;
-        return;
-      }
-
-      const groups = new Map();
-      ['Today', 'Yesterday', 'Last 7 days'].forEach(p => groups.set(p, []));
-      filteredRecords.forEach(r => {
-        const label = getGroupLabel(r.date);
-        if (!groups.has(label)) groups.set(label, []);
-        groups.get(label).push(r);
-      });
-
-      let html = '';
-      for (const [label, items] of groups.entries()) {
-        if (items.length === 0) continue;
-        const isCollapsed = collapsedGroups.has(label);
-        const groupExp = items.filter(i => i.amount < 0).reduce((s, i) => s + Math.abs(i.amount), 0);
-
-        html += `
-          <div class="rounded-xl border border-notion-border bg-white overflow-hidden">
-            <button onclick="window.app.toggleGroup('${escapeHtml(label)}')" class="w-full px-4 py-2.5 bg-notion-sidebar hover:bg-notion-hover flex items-center justify-between transition text-left">
-              <div class="flex items-center gap-2">
-                <svg class="w-3.5 h-3.5 text-notion-muted transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
-                <span class="text-sm font-semibold text-notion-text">${escapeHtml(label)}</span>
-                <span class="text-xs text-notion-subtle font-medium">${items.length}</span>
-              </div>
-              <span class="text-xs font-medium text-notion-muted tabular-nums">${groupExp > 0 ? `Exp: ${formatINR(groupExp)}` : ''}</span>
-            </button>
-            ${isCollapsed ? '' : `<div class="divide-y divide-notion-border">${items.map(renderRecordRow).join('')}</div>`}
-          </div>
-        `;
-      }
-      container.innerHTML = html;
-    }
-
-    function renderRecordRow(r) {
-      const isIncome = r.tag === 'Income' || r.amount > 0;
-      const pills = (r.categories || []).map(c => {
-        const s = getCategoryStyle(c);
-        return `<span style="background:${s.bg};color:${s.text};border-color:${s.border};" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border">${escapeHtml(c)}</span>`;
-      }).join('');
-
-      return `
-        <div onclick="window.app.openRecordModal('${r.id}')" class="px-4 py-3 hover:bg-notion-hover/70 transition flex items-center justify-between gap-3 cursor-pointer group">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-medium text-notion-text truncate">${escapeHtml(r.name)}</span>
-              <span class="hidden sm:inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide ${isIncome ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'}">${escapeHtml(r.tag)}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 mt-1">
-              ${pills}
-              <span class="text-[11px] text-notion-subtle">${formatDateDisplay(r.date)}</span>
-              ${r.notes ? `<span class="text-[11px] text-notion-muted italic truncate max-w-[180px]">&bull; ${escapeHtml(r.notes)}</span>` : ''}
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-sm font-semibold tabular-nums ${isIncome ? 'text-emerald-700' : 'text-notion-text'}">${isIncome ? '+' : ''}${formatINR(r.amount)}</span>
-            <button onclick="event.stopPropagation(); window.app.promptDeleteById('${r.id}', '${escapeHtml(r.name)}')" class="p-1.5 rounded-md text-notion-subtle hover:text-rose-600 hover:bg-rose-50 sm:opacity-0 sm:group-hover:opacity-100 transition" aria-label="Delete">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // VIEW 2: OVERVIEW BAR CHART
-    // =========================================================================
-    function renderOverviewChart() {
-      const totals = new Map();
-      let grandTotal = 0;
-
-      filteredRecords.forEach(r => {
-        if (r.tag === 'Income' || r.amount > 0) return;
-        const val = Math.abs(r.amount);
-        grandTotal += val;
-        const cats = (r.categories && r.categories.length) ? r.categories : ['Others'];
-        cats.forEach(c => totals.set(c, (totals.get(c) || 0) + val));
-      });
-
-      document.getElementById('chartTotalLabel').textContent = `Total Expense: ${formatINR(grandTotal)}`;
-      const entries = Array.from(totals.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-      const chartContainer = document.getElementById('barChartContainer');
-      const listContainer = document.getElementById('categoryBreakdownList');
-
-      if (entries.length === 0) {
-        chartContainer.innerHTML = `<div class="py-12 text-center text-sm text-notion-muted">No expense data for active filters</div>`;
-        listContainer.innerHTML = '';
-        return;
-      }
-
-      const maxVal = Math.max(...entries.map(e => e[1]), 100);
-      const barWidth = 44, gap = 34, chartHeight = 200, topPad = 28, bottomPad = 60, leftPad = 48;
-      const width = Math.max(leftPad + entries.length * (barWidth + gap) + 24, 340);
-
-      let svg = `<svg viewBox="0 0 ${width} ${chartHeight + topPad + bottomPad}" class="w-full min-w-[320px] max-w-full h-auto" xmlns="http://www.w3.org/2000/svg">`;
-      for (let i = 0; i <= 4; i++) {
-        const y = topPad + (chartHeight / 4) * i;
-        const val = maxVal * (1 - i / 4);
-        const label = val >= 1000 ? `₹${(val / 1000).toFixed(1)}k` : `₹${Math.round(val)}`;
-        svg += `<line x1="${leftPad}" y1="${y}" x2="${width - 12}" y2="${y}" stroke="#ecebe9" stroke-dasharray="3 3" />`;
-        svg += `<text x="${leftPad - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#9b9a97">${label}</text>`;
-      }
-
-      entries.forEach(([cat, val], idx) => {
-        const h = Math.max((val / maxVal) * chartHeight, 4);
-        const x = leftPad + 16 + idx * (barWidth + gap);
-        const y = topPad + chartHeight - h;
-        const style = getCategoryStyle(cat);
-        const shortVal = val >= 1000 ? `₹${(val / 1000).toFixed(1)}k` : `₹${Math.round(val)}`;
-        svg += `
-          <g class="transition-opacity hover:opacity-85 cursor-pointer" onclick="window.app.toggleCategoryFilter('${escapeHtml(cat)}')">
-            <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="5" fill="${style.bar}" />
-            <text x="${x + barWidth / 2}" y="${y - 7}" text-anchor="middle" font-size="11" font-weight="600" fill="#37352f">${shortVal}</text>
-            <text x="${x + barWidth / 2}" y="${topPad + chartHeight + 18}" text-anchor="end" transform="rotate(-28 ${x + barWidth / 2} ${topPad + chartHeight + 18})" font-size="11" fill="#575652">${escapeHtml(cat)}</text>
-          </g>
-        `;
-      });
-      svg += `</svg>`;
-      chartContainer.innerHTML = svg;
-
-      listContainer.innerHTML = [...entries].sort((a, b) => b[1] - a[1]).map(([cat, val]) => {
-        const style = getCategoryStyle(cat);
-        const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : '0.0';
-        return `
-          <div class="px-4 py-3 flex items-center justify-between gap-3">
-            <span style="background:${style.bg};color:${style.text};border-color:${style.border};" class="px-2.5 py-0.5 rounded-full text-xs font-medium border">${escapeHtml(cat)}</span>
-            <div class="flex items-center gap-3 tabular-nums">
-              <span class="text-xs text-notion-muted">${pct}%</span>
-              <span class="text-sm font-semibold text-notion-text">${formatINR(val)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // VIEW 3: CALENDAR
-    // =========================================================================
-    function changeCalendarMonth(delta) {
-      calendarMonth += delta;
-      if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
-      else if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
-      renderCalendar();
-    }
-
-    function goCalendarToday() {
-      const t = new Date();
-      calendarYear = t.getFullYear();
-      calendarMonth = t.getMonth();
-      selectedCalendarDate = todayISO();
-      renderCalendar();
-    }
-
-    function selectCalendarDay(iso) {
-      selectedCalendarDate = iso;
-      renderCalendar();
-    }
-
-    function renderCalendar() {
-      document.getElementById('calendarMonthTitle').textContent =
-        new Date(calendarYear, calendarMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-      const dailyExp = new Map(), dailyInc = new Map();
-      filteredRecords.forEach(r => {
-        if (r.amount < 0) dailyExp.set(r.date, (dailyExp.get(r.date) || 0) + Math.abs(r.amount));
-        else dailyInc.set(r.date, (dailyInc.get(r.date) || 0) + r.amount);
-      });
-
-      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
-      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
-      const today = todayISO();
-
-      let html = '';
-      for (let i = 0; i < firstDay; i++) html += `<div class="h-14 sm:h-20 rounded-lg bg-notion-sidebar/40"></div>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const exp = dailyExp.get(iso) || 0;
-        const inc = dailyInc.get(iso) || 0;
-        const isToday = iso === today;
-        const isSelected = iso === selectedCalendarDate;
-
-        html += `
-          <button onclick="window.app.selectCalendarDay('${iso}')" class="h-14 sm:h-20 p-1.5 rounded-lg border text-left flex flex-col justify-between transition ${isSelected ? 'border-[#37352f] bg-notion-hover ring-1 ring-[#37352f]' : 'border-notion-border bg-white hover:bg-notion-hover/60'}">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-medium ${isToday ? 'bg-rose-500 text-white' : 'text-notion-text'}">${d}</span>
-            <div class="space-y-0.5 w-full overflow-hidden">
-              ${exp > 0 ? `<div class="text-[10px] font-semibold text-rose-700 bg-rose-50 rounded px-1 truncate tabular-nums">-₹${Math.round(exp)}</div>` : ''}
-              ${inc > 0 ? `<div class="hidden sm:block text-[10px] font-semibold text-emerald-700 bg-emerald-50 rounded px-1 truncate tabular-nums">+₹${Math.round(inc)}</div>` : ''}
-            </div>
-          </button>
-        `;
-      }
-      document.getElementById('calendarGrid').innerHTML = html;
-
-      const dayItems = filteredRecords.filter(r => r.date === selectedCalendarDate);
-      document.getElementById('calendarDayTitle').textContent = `${formatDateDisplay(selectedCalendarDate)} (${dayItems.length})`;
-      document.getElementById('calendarDayEntries').innerHTML = dayItems.length === 0
-        ? `<p class="text-xs text-notion-muted py-4 text-center">No entries on this day.</p>`
-        : dayItems.map(renderRecordRow).join('');
-    }
-
-    // =========================================================================
-    // RECORD CRUD
-    // =========================================================================
-    function openRecordModal(id = null, defaultDate = null) {
-      formCategories.clear();
-      const deleteBtn = document.getElementById('deleteRecordBtn');
-      if (id) {
-        const r = allExpenses.find(x => x.id === id);
-        if (!r) return;
-        document.getElementById('recordModalTitle').textContent = 'Edit Record';
-        document.getElementById('recordId').value = r.id;
-        document.getElementById('recordName').value = r.name;
-        document.getElementById('recordAmount').value = Math.abs(r.amount);
-        document.getElementById('recordDate').value = r.date;
-        document.getElementById('recordNotes').value = r.notes || '';
-        setFormTag(r.tag || (r.amount > 0 ? 'Income' : 'Expense'));
-        (r.categories || []).forEach(c => formCategories.add(c));
-        deleteBtn.classList.remove('hidden');
-      } else {
-        document.getElementById('recordModalTitle').textContent = 'Add Record';
-        document.getElementById('recordId').value = '';
-        document.getElementById('recordName').value = '';
-        document.getElementById('recordAmount').value = '';
-        document.getElementById('recordDate').value = defaultDate || todayISO();
-        document.getElementById('recordNotes').value = '';
-        setFormTag('Expense');
-        deleteBtn.classList.add('hidden');
-      }
-      renderFormCategoryPills();
-      document.getElementById('recordModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('recordName').focus(), 60);
-    }
-
-    function closeRecordModal() {
-      document.getElementById('recordModal').classList.add('hidden');
-    }
-
-    function setFormTag(tag) {
-      formTag = tag;
-      document.getElementById('tagBtnExpense').className = tag === 'Expense'
-        ? 'py-2 rounded-lg text-sm font-semibold bg-white text-rose-700 shadow-sm border border-notion-border/60 transition'
-        : 'py-2 rounded-lg text-sm font-medium text-notion-muted hover:text-notion-text transition';
-      document.getElementById('tagBtnIncome').className = tag === 'Income'
-        ? 'py-2 rounded-lg text-sm font-semibold bg-white text-emerald-700 shadow-sm border border-notion-border/60 transition'
-        : 'py-2 rounded-lg text-sm font-medium text-notion-muted hover:text-notion-text transition';
-    }
-
-    function renderFormCategoryPills() {
-      const el = document.getElementById('formCategoryPills');
-      el.innerHTML = categories.map(cat => {
-        const s = NOTION_COLORS[cat.color] || NOTION_COLORS.gray;
-        const selected = formCategories.has(cat.name);
-        return `
-          <button type="button" onclick="window.app.toggleFormCategory('${escapeHtml(cat.name)}')" style="background:${selected ? s.bar : s.bg}; color:${selected ? '#fff' : s.text}; border-color:${selected ? s.bar : s.border};" class="px-3 py-1 rounded-full text-xs font-medium border transition active:scale-95">
-            ${selected ? '✓ ' : ''}${escapeHtml(cat.name)}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function toggleFormCategory(name) {
-      if (formCategories.has(name)) formCategories.delete(name);
-      else formCategories.add(name);
-      renderFormCategoryPills();
-    }
-
-    async function saveRecord(e) {
-      e.preventDefault();
-      if (!currentUser || !activeSheetId) return;
-      const id = document.getElementById('recordId').value;
-      const name = document.getElementById('recordName').value.trim();
-      const rawAmount = parseFloat(document.getElementById('recordAmount').value);
-      const date = document.getElementById('recordDate').value;
-      const notes = document.getElementById('recordNotes').value.trim();
-      if (!name || isNaN(rawAmount) || rawAmount <= 0 || !date) return;
-
-      const payload = {
-        sheetId: activeSheetId,
-        name,
-        amount: formTag === 'Expense' ? -Math.abs(rawAmount) : Math.abs(rawAmount),
-        categories: formCategories.size > 0 ? Array.from(formCategories) : ['Others'],
-        date,
-        tag: formTag,
-        notes,
-        updatedAt: Date.now(),
-      };
-
-      closeRecordModal();
-      if (id) {
-        await updateDoc(userDoc('expenses', id), payload);
-        showToast('Record updated');
-      } else {
-        await addDoc(userCol('expenses'), payload);
-        showToast('Saved to cloud');
-      }
-    }
-
-    function confirmDeleteRecord() {
-      const id = document.getElementById('recordId').value;
-      const name = document.getElementById('recordName').value || 'this record';
-      if (!id) return;
-      promptDeleteById(id, name, () => closeRecordModal());
-    }
-
-    function promptDeleteById(id, name, after = null) {
-      openConfirm('Delete Record?', `Delete "${name}" permanently?`, 'Delete', async () => {
-        await deleteDoc(userDoc('expenses', id));
-        if (after) after();
-        showToast('Deleted');
-      });
-    }
-
-    // =========================================================================
-    // CATEGORY CRUD
-    // =========================================================================
-    function openCategoriesModal() {
-      renderManageCategoriesList();
-      document.getElementById('categoriesModal').classList.remove('hidden');
-    }
-
-    function closeCategoriesModal() {
-      document.getElementById('categoriesModal').classList.add('hidden');
-    }
-
-    function renderManageCategoriesList() {
-      const list = document.getElementById('manageCategoriesList');
-      list.innerHTML = categories.map(cat => {
-        const s = NOTION_COLORS[cat.color] || NOTION_COLORS.gray;
-        return `
-          <div class="px-3.5 py-2.5 flex items-center justify-between bg-white">
-            <span style="background:${s.bg};color:${s.text};border-color:${s.border};" class="px-2.5 py-0.5 rounded-full text-xs font-medium border">${escapeHtml(cat.name)}</span>
-            <button onclick="window.app.deleteCategory('${cat.id}', '${escapeHtml(cat.name)}')" class="text-xs text-rose-600 hover:underline font-medium">Remove</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function addCategory(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const input = document.getElementById('newCategoryName');
-      const color = document.getElementById('newCategoryColor').value;
-      const name = input.value.trim();
-      if (!name) return;
-      if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-        showToast('Category already exists');
-        return;
-      }
-      const id = name.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString(36).slice(-3);
-      await setDoc(userDoc('categories', id), { name, color });
-      input.value = '';
-      showToast(`Added "${name}"`);
-    }
-
-    function deleteCategory(id, name) {
-      openConfirm('Remove Category?', `Remove "${name}" from your categories list?`, 'Remove', async () => {
-        await deleteDoc(userDoc('categories', id));
-        activeCategoryFilters.delete(name);
-        formCategories.delete(name);
-        showToast(`Removed "${name}"`);
-      });
-    }
-
-    // =========================================================================
-    // NOTION CSV IMPORT & EXPORT
-    // =========================================================================
-    function parseCSVLine(line) {
-      const result = [];
-      let current = '', inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          result.push(current); current = '';
-        } else current += ch;
-      }
-      result.push(current);
-      return result;
-    }
-
-    function parseNotionDate(str) {
-      const clean = (str || '').trim();
-      const dmy = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
-      return todayISO();
-    }
-
-    function handleCSVImport(event) {
-      const file = event.target.files[0];
-      if (!file || !currentUser || !activeSheetId) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const lines = e.target.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
-        if (lines.length < 2) { showToast('CSV is empty'); return; }
-
-        const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
-        const idxName = headers.findIndex(h => h === 'name');
-        const idxAmount = headers.findIndex(h => h.startsWith('amount'));
-        const idxCat = headers.findIndex(h => h.startsWith('category'));
-        const idxDate = headers.findIndex(h => h.startsWith('date'));
-        const idxTags = headers.findIndex(h => h.startsWith('tag'));
-
-        let count = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = parseCSVLine(lines[i]);
-          const name = (cols[idxName] || '').trim() || 'Untitled';
-          let amt = parseFloat((cols[idxAmount] || '0').replace(/[₹,\s]/g, ''));
-          if (isNaN(amt)) amt = 0;
-          const rawTag = (cols[idxTags] || '').trim().toLowerCase();
-          const tag = rawTag === 'income' || (amt > 0 && rawTag !== 'expense') ? 'Income' : 'Expense';
-          const rawCats = (cols[idxCat] || '').split(',').map(s => s.trim()).filter(Boolean);
-
-          for (const cName of rawCats) {
-            if (!categories.some(c => c.name.toLowerCase() === cName.toLowerCase())) {
-              await setDoc(userDoc('categories', cName.toLowerCase().replace(/[^a-z0-9]/g, '_')), { name: cName, color: 'gray' });
-            }
-          }
-
-          await addDoc(userCol('expenses'), {
-            sheetId: activeSheetId,
-            name,
-            amount: tag === 'Expense' ? -Math.abs(amt) : Math.abs(amt),
-            categories: rawCats.length ? rawCats : ['Others'],
-            date: parseNotionDate(cols[idxDate]),
-            tag,
-            notes: '',
-            updatedAt: Date.now(),
-          });
-          count++;
-        }
-        showToast(`Imported ${count} records`);
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    function exportCSV() {
-      const sheet = sheets.find(s => s.id === activeSheetId);
-      const sheetName = (sheet ? sheet.name : 'Expenses').replace(/[^a-z0-9]+/gi, '_');
-      const header = 'Name,Amount ,Category ,Date,Tags,Notes';
-      const rows = filteredRecords.map(r => {
-        const dmy = r.date.split('-').reverse().join('/');
-        const amt = `${r.amount < 0 ? '-' : ''}₹${Math.abs(r.amount).toFixed(2)}`;
-        const cats = `"${(r.categories || []).join(', ')}"`;
-        const safeName = `"${String(r.name).replace(/"/g, '""')}"`;
-        const safeNotes = `"${String(r.notes || '').replace(/"/g, '""')}"`;
-        return `${safeName},"${amt}",${cats},${dmy},${r.tag},${safeNotes}`;
-      });
-      const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${sheetName}_${todayISO()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('CSV exported');
-    }
-
-    // Expose public handlers to window
-    window.app = {
-      setAuthMode, signInWithGoogle, handleEmailAuth, signOutUser,
-      switchSheet, openSheetsModal, closeSheetsModal, createSheet, openRenameSheet, closeRenameSheet, submitRenameSheet, confirmDeleteSheet,
-      toggleCategoryFilter, setDatePreset, onManualDateChange, resetFilters, applyFilters,
-      switchView, toggleGroup,
-      changeCalendarMonth, goCalendarToday, selectCalendarDay, getSelectedCalendarDate: () => selectedCalendarDate,
-      openRecordModal, closeRecordModal, setFormTag, toggleFormCategory, saveRecord, confirmDeleteRecord, promptDeleteById,
-      openCategoriesModal, closeCategoriesModal, addCategory, deleteCategory,
-      handleCSVImport, exportCSV,
-      closeConfirm,
-    };
-
-    updateDatePresetButtons();
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' })
-          .catch((err) => console.warn('SW registration failed:', err));
-      });
-    }
-  </script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
