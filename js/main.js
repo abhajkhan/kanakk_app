@@ -2,9 +2,9 @@
 import { state } from './state.js';
 import { startAuth, setAuthMode, signInWithGoogle, handleEmailAuth, signOutUser } from './features/auth.js';
 import { switchSheet, openSheetsModal, closeSheetsModal, createSheet, closeRenameSheet, submitRenameSheet } from './features/sheets.js';
-import { openCategoriesModal, closeCategoriesModal, addCategory, deleteCategory } from './features/categories.js';
-import { toggleCategoryFilter, setDatePreset, onManualDateChange, resetFilters, applyFilters, updateDatePresetButtons } from './features/filters.js';
-import { openRecordModal, closeRecordModal, setFormTag, toggleFormCategory, saveRecord, confirmDeleteRecord, promptDeleteById } from './features/records.js';
+import { openTagsModal, closeTagsModal, addTag, deleteTag } from './features/tags.js';
+import { toggleTagFilter, setDatePreset, onManualDateChange, resetFilters, applyFilters, updateDatePresetButtons } from './features/filters.js';
+import { openRecordModal, closeRecordModal, setFormType, toggleFormTag, saveRecord, confirmDeleteRecord, promptDeleteById } from './features/records.js';
 import { handleCSVImport, exportCSV } from './features/csv.js';
 import { switchView } from './views/index.js';
 import { toggleGroup } from './views/list.js';
@@ -21,20 +21,20 @@ const actions = {
     openSheetsModal: () => openSheetsModal(),
     closeSheetsModal: () => closeSheetsModal(),
     closeRenameSheet: () => closeRenameSheet(),
-    openCategoriesModal: () => openCategoriesModal(),
-    closeCategoriesModal: () => closeCategoriesModal(),
-    deleteCategory: (_, el) => deleteCategory(el.dataset.value, el.dataset.name),
+    openTagsModal: () => openTagsModal(),
+    closeTagsModal: () => closeTagsModal(),
+    deleteTag: (_, el) => deleteTag(el.dataset.value),
     openRecordModal: (_, el) => openRecordModal(el.dataset.value ?? null),
     addCalendarRecord: () => openRecordModal(null, state.selectedCalendarDate),
     closeRecordModal: () => closeRecordModal(),
-    setFormTag: (_, el) => setFormTag(el.dataset.value),
-    toggleFormCategory: (_, el) => toggleFormCategory(el.dataset.value),
+    setFormType: (_, el) => setFormType(el.dataset.value),
+    toggleFormTag: (_, el) => toggleFormTag(el.dataset.value),
     confirmDeleteRecord: () => confirmDeleteRecord(),
     promptDeleteById: (_, el) => promptDeleteById(el.dataset.value, el.dataset.name),
     exportCSV: () => exportCSV(),
     resetFilters: () => resetFilters(),
     setDatePreset: (_, el) => setDatePreset(el.dataset.value),
-    toggleCategoryFilter: (_, el) => toggleCategoryFilter(el.dataset.value),
+    toggleTagFilter: (_, el) => toggleTagFilter(el.dataset.value),
     switchView: (_, el) => switchView(el.dataset.value),
     toggleGroup: (_, el) => toggleGroup(el.dataset.value),
     changeCalendarMonth: (_, el) => changeCalendarMonth(Number(el.dataset.value)),
@@ -56,7 +56,7 @@ const actions = {
     createSheet,
     submitRenameSheet,
     saveRecord,
-    addCategory,
+    addTag,
   },
 };
 

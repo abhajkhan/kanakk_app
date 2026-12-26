@@ -9,18 +9,6 @@ const NOTION_COLORS = {
   green:  { bg: '#edf3ec', text: '#2f6a45', bar: '#64a87e', border: '#d2e4d0' },
 };
 
-const DEFAULT_CATEGORIES = [
-  { name: 'IV', color: 'blue' },
-  { name: 'Hostel', color: 'gray' },
-  { name: 'Credit', color: 'pink' },
-  { name: 'College', color: 'gray' },
-  { name: 'Rent & Bills', color: 'purple' },
-  { name: 'Others', color: 'red' },
-  { name: 'Food', color: 'yellow' },
-  { name: 'Travel', color: 'orange' },
-  { name: 'Allowance', color: 'green' },
-];
-
 const SHEET_EMOJI_PRESETS = ['✍️', '💰', '🏠', '🍔', '🎓', '✈️', '🛒', '⚡', '🚗', '🎮', '💊', '🎉'];
 
-export { NOTION_COLORS, DEFAULT_CATEGORIES, SHEET_EMOJI_PRESETS };
+export { NOTION_COLORS, SHEET_EMOJI_PRESETS };

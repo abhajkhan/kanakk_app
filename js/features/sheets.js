@@ -3,7 +3,11 @@ import { db, addDoc, updateDoc, query, where, getDocsFromServer, writeBatch, use
 import { SHEET_EMOJI_PRESETS } from '../constants.js';
 import { showToast, openConfirm } from '../ui/feedback.js';
 import { escapeHtml } from '../utils/format.js';
-import { applyFilters } from './filters.js';
+import { applyFilters, renderTagFilterBar } from './filters.js';
+import { closeTagsModal, renderManageTagsList } from './tags.js';
+import { closeRecordModal, renderFormTagPills } from './records.js';
+import { getFilterTags } from '../services/sheet-tags.js';
+import { recordTags, tagKey } from '../utils/tags.js';
 
 let renameTargetSheetId = null;
 
@@ -41,10 +45,31 @@ function renderSheetSwitcher() {
     : 'Breakdown for active sheet';
 }
 
-function switchSheet(sheetId) {
-  state.activeSheetId = sheetId;
+function refreshActiveSheet() {
+  const available = new Set(getFilterTags().map(tag => tagKey(tag.name)));
+  if (state.allExpenses.some(r => r.sheetId === state.activeSheetId && !recordTags(r).length)) available.add('');
+  for (const key of state.activeTagFilters) if (!available.has(key)) state.activeTagFilters.delete(key);
   renderSheetSwitcher();
+  renderManageSheetsList();
+  renderTagFilterBar();
+  renderManageTagsList();
+  renderFormTagPills();
   applyFilters();
+}
+
+function selectActiveSheet(sheetId) {
+  if (state.activeSheetId !== sheetId) {
+    state.activeSheetId = sheetId;
+    state.activeTagFilters.clear();
+    closeTagsModal();
+    closeRecordModal();
+  }
+  refreshActiveSheet();
+}
+
+function switchSheet(sheetId) {
+  if (!state.sheets.some(sheet => sheet.id === sheetId)) return;
+  selectActiveSheet(sheetId);
   const s = state.sheets.find(x => x.id === sheetId);
   if (s) showToast(`Switched to "${s.emoji || '✍️'} ${s.name}"`);
 }
@@ -101,8 +126,8 @@ async function createSheet(e) {
   const emoji = (emojiInput?.value || '✍️').trim() || '✍️';
   if (!name) return;
 
-  const ref = await addDoc(userCol('sheets'), { name, emoji, createdAt: Date.now() });
-  state.activeSheetId = ref.id;
+  const ref = await addDoc(userCol('sheets'), { name, emoji, tags: [], createdAt: Date.now() });
+  selectActiveSheet(ref.id);
   input.value = '';
   if (emojiInput) emojiInput.value = '✍️';
   showToast(`Created "${emoji} ${name}"`);
@@ -174,4 +199,4 @@ function confirmDeleteSheet(id) {
   );
 }
 
-export { renderSheetSwitcher, switchSheet, openSheetsModal, closeSheetsModal, renderManageSheetsList, createSheet, openRenameSheet, closeRenameSheet, submitRenameSheet, confirmDeleteSheet };
+export { refreshActiveSheet, selectActiveSheet, renderSheetSwitcher, switchSheet, openSheetsModal, closeSheetsModal, renderManageSheetsList, createSheet, openRenameSheet, closeRenameSheet, submitRenameSheet, confirmDeleteSheet };
