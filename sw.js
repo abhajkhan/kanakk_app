@@ -1,5 +1,5 @@
 // Increment the cache version whenever deployable frontend assets change.
-const CACHE_NAME = 'kanakk-v5';
+const CACHE_NAME = 'kanakk-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,8 @@ const ASSETS = [
   './js/utils/format.js',
   './js/utils/date-filter.js',
   './js/utils/tags.js',
+  './js/utils/record-totals.js',
+  './js/utils/sheet-preference.js',
   './js/views/calendar.js',
   './js/views/index.js',
   './js/views/list.js',

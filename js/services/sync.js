@@ -2,6 +2,7 @@ import { state } from '../state.js';
 import { addDoc, onSnapshot, userCol } from './firebase.js';
 import { showToast } from '../ui/feedback.js';
 import { refreshActiveSheet, selectActiveSheet } from '../features/sheets.js';
+import { getLastSheetId, resolveSheetSelection } from '../utils/sheet-preference.js';
 
 let unsubSheets = null;
 let unsubLegacyCategories = null;
@@ -25,11 +26,15 @@ function attachDataListeners() {
   const uid = state.currentUser.uid;
 
   let creatingDefault = false;
+  let restoring = true;
   unsubSheets = onSnapshot(userCol('sheets'), { includeMetadataChanges: true }, async snapshot => {
     if (state.currentUser?.uid !== uid) return;
     if (snapshot.empty) {
       // Do not create a default sheet from an unconfirmed empty offline cache.
       if (snapshot.metadata?.fromCache || creatingDefault) return;
+      state.sheets = [];
+      selectActiveSheet(null);
+      restoring = true;
       creatingDefault = true;
       try {
         await addDoc(userCol('sheets'), { name: 'Personal Expenses', emoji: '✍️', tags: [], createdAt: Date.now() });
@@ -40,8 +45,9 @@ function attachDataListeners() {
       return;
     }
     state.sheets = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    const next = state.sheets.some(s => s.id === state.activeSheetId) ? state.activeSheetId : state.sheets[0].id;
-    selectActiveSheet(next);
+    const selection = resolveSheetSelection(state.sheets, state.activeSheetId, getLastSheetId(uid), { restoring, fromCache: !!snapshot.metadata?.fromCache });
+    restoring = selection.restoring;
+    selectActiveSheet(selection.id, { remember: selection.remember });
   }, err => {
     showToast('Sync error (sheets)');
     console.error(err);

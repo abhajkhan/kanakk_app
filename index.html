@@ -361,6 +361,20 @@
               + Add on this date
             </button>
           </div>
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-3 mb-3" aria-label="Selected date totals">
+            <div class="min-w-0 rounded-lg border border-rose-100 bg-rose-50 px-2 py-2 sm:px-3">
+              <div class="text-[11px] sm:text-xs text-rose-700 font-medium">Total spent</div>
+              <div id="calendarDayExpense" class="text-sm sm:text-base font-semibold text-rose-700 tabular-nums break-words">₹0.00</div>
+            </div>
+            <div class="min-w-0 rounded-lg border border-notion-border bg-notion-sidebar px-2 py-2 sm:px-3">
+              <div class="text-[11px] sm:text-xs text-notion-muted font-medium">Income</div>
+              <div id="calendarDayIncome" class="text-sm sm:text-base font-semibold text-emerald-700 tabular-nums break-words">₹0.00</div>
+            </div>
+            <div class="min-w-0 rounded-lg border border-notion-border bg-notion-sidebar px-2 py-2 sm:px-3">
+              <div class="text-[11px] sm:text-xs text-notion-muted font-medium">Net</div>
+              <div id="calendarDayNet" class="text-sm sm:text-base font-semibold tabular-nums break-words">₹0.00</div>
+            </div>
+          </div>
           <div id="calendarDayEntries" class="divide-y divide-notion-border"></div>
         </div>
       </section>
