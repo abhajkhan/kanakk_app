@@ -1,5 +1,5 @@
 import { state } from '../state.js';
-import { renderGroupedList } from './list.js';
+import { renderGroupedList, stopListPagination } from './list.js';
 import { renderOverviewChart } from './overview.js';
 import { renderCalendar } from './calendar.js';
 
@@ -28,8 +28,11 @@ function switchView(view) {
 
 function renderActiveView() {
   if (state.activeView === 'list') renderGroupedList();
-  else if (state.activeView === 'overview') renderOverviewChart();
-  else if (state.activeView === 'calendar') renderCalendar();
+  else {
+    stopListPagination();
+    if (state.activeView === 'overview') renderOverviewChart();
+    else if (state.activeView === 'calendar') renderCalendar();
+  }
 }
 
 export { switchView, renderActiveView };

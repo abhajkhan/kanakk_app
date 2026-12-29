@@ -1,69 +1,119 @@
 import { state } from '../state.js';
-import { todayISO, isoOffsetDays, formatINR, formatDateDisplay, escapeHtml } from '../utils/format.js';
+import { formatINR, formatDateDisplay, escapeHtml } from '../utils/format.js';
 import { getTagStyle } from '../ui/tag-style.js';
 import { recordTags } from '../utils/tags.js';
 
-const collapsedGroups = new Set();
+import { groupRecords, RECORD_PAGE_SIZE } from '../utils/date-filter.js';
 
-function getGroupLabel(iso) {
-  if (!iso) return 'Undated';
-  const today = todayISO();
-  const yesterday = isoOffsetDays(1);
-  const sevenDaysAgo = isoOffsetDays(6);
-  if (iso === today) return 'Today';
-  if (iso === yesterday) return 'Yesterday';
-  if (iso >= sevenDaysAgo && iso < yesterday) return 'Last 7 days';
-  const [y, m] = iso.split('-').map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+const collapsedGroups = new Set();
+let visibleLimit = RECORD_PAGE_SIZE;
+let renderedCount = 0;
+let totals = new Map();
+let observer = null;
+
+function stopListPagination() {
+  observer?.disconnect();
+  observer = null;
 }
 
-function toggleGroup(label) {
-  if (collapsedGroups.has(label)) collapsedGroups.delete(label);
-  else collapsedGroups.add(label);
+function resetListPagination() {
+  stopListPagination();
+  visibleLimit = RECORD_PAGE_SIZE;
+  renderedCount = 0;
+  collapsedGroups.clear();
+}
+
+function updatePagination() {
+  stopListPagination();
+  const pagination = document.getElementById('listPagination');
+  const status = document.getElementById('listPageStatus');
+  const button = document.getElementById('loadMoreRecordsBtn');
+  const total = state.filteredRecords.length;
+  const hasMore = renderedCount < total;
+  pagination.classList.toggle('hidden', !total || total <= RECORD_PAGE_SIZE);
+  status.textContent = `Showing ${renderedCount} of ${total} records`;
+  button.classList.toggle('hidden', !hasMore);
+
+  // The button is also the accessible fallback when IntersectionObserver is unavailable.
+  if (hasMore && state.activeView === 'list' && typeof IntersectionObserver !== 'undefined') {
+    const nextObserver = new IntersectionObserver(entries => {
+      if (observer === nextObserver && entries.some(entry => entry.isIntersecting)) loadMoreRecords();
+    }, { rootMargin: '0px 0px 180px 0px' });
+    observer = nextObserver;
+    observer.observe(button);
+  }
+}
+
+function toggleGroup(key) {
+  if (collapsedGroups.has(key)) collapsedGroups.delete(key);
+  else collapsedGroups.add(key);
   renderGroupedList();
+}
+
+function renderGroup(group) {
+  const { key, label, records: items } = group;
+  const isCollapsed = collapsedGroups.has(key);
+  const stats = totals.get(key);
+
+  return `
+    <div id="record-group-${key}" class="rounded-xl border border-notion-border bg-white overflow-hidden">
+      <button type="button" data-click="toggleGroup" data-value="${key}" aria-expanded="${!isCollapsed}" aria-controls="record-rows-${key}" class="w-full px-4 py-2.5 bg-notion-sidebar hover:bg-notion-hover flex items-center justify-between transition text-left">
+        <div class="flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-notion-muted transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+          <span class="text-sm font-semibold text-notion-text">${escapeHtml(label)}</span>
+          <span class="text-xs text-notion-subtle font-medium">${stats.count}</span>
+        </div>
+        <span class="text-xs font-medium text-notion-muted tabular-nums">${stats.expense > 0 ? `Exp: ${formatINR(stats.expense)}` : ''}</span>
+      </button>
+      <div id="record-rows-${key}" class="divide-y divide-notion-border ${isCollapsed ? 'hidden' : ''}">${isCollapsed ? '' : items.map(renderRecordRow).join('')}</div>
+    </div>
+  `;
 }
 
 function renderGroupedList() {
   const container = document.getElementById('groupedListContainer');
-  if (state.filteredRecords.length === 0) {
+  const records = state.filteredRecords;
+  renderedCount = Math.min(visibleLimit, records.length);
+  if (!records.length) {
     container.innerHTML = `
       <div class="rounded-2xl border border-dashed border-notion-border py-14 text-center">
         <div class="text-3xl mb-2">📭</div>
-        <p class="text-sm font-medium text-notion-text">No records in this sheet yet</p>
-        <p class="text-xs text-notion-muted mt-1">Click "+ Add Record" or "Import CSV" to get started</p>
+        <p class="text-sm font-medium text-notion-text">No matching records</p>
+        <p class="text-xs text-notion-muted mt-1">Try changing the filters or adding a record.</p>
       </div>`;
+    updatePagination();
     return;
   }
+  // Group totals cover all matching records, not merely the currently loaded rows.
+  totals = new Map([...groupRecords(records, state.dateFilterMode)].map(([key, group]) => [key, {
+    count: group.records.length,
+    expense: group.records.reduce((sum, item) => sum + (item.amount < 0 ? Math.abs(item.amount) : 0), 0),
+  }]));
+  const groups = groupRecords(records.slice(0, renderedCount), state.dateFilterMode);
+  container.innerHTML = [...groups.values()].map(renderGroup).join('');
+  updatePagination();
+}
 
-  const groups = new Map();
-  ['Today', 'Yesterday', 'Last 7 days'].forEach(p => groups.set(p, []));
-  state.filteredRecords.forEach(r => {
-    const label = getGroupLabel(r.date);
-    if (!groups.has(label)) groups.set(label, []);
-    groups.get(label).push(r);
-  });
+function loadMoreRecords() {
+  if (state.activeView !== 'list' || renderedCount >= state.filteredRecords.length) return;
+  stopListPagination();
+  const nextCount = Math.min(renderedCount + RECORD_PAGE_SIZE, state.filteredRecords.length);
+  const groups = groupRecords(state.filteredRecords.slice(renderedCount, nextCount), state.dateFilterMode);
+  const container = document.getElementById('groupedListContainer');
 
-  let html = '';
-  for (const [label, items] of groups.entries()) {
-    if (items.length === 0) continue;
-    const isCollapsed = collapsedGroups.has(label);
-    const groupExp = items.filter(i => i.amount < 0).reduce((s, i) => s + Math.abs(i.amount), 0);
-
-    html += `
-      <div class="rounded-xl border border-notion-border bg-white overflow-hidden">
-        <button data-click="toggleGroup" data-value="${escapeHtml(label)}" class="w-full px-4 py-2.5 bg-notion-sidebar hover:bg-notion-hover flex items-center justify-between transition text-left">
-          <div class="flex items-center gap-2">
-            <svg class="w-3.5 h-3.5 text-notion-muted transition-transform ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
-            <span class="text-sm font-semibold text-notion-text">${escapeHtml(label)}</span>
-            <span class="text-xs text-notion-subtle font-medium">${items.length}</span>
-          </div>
-          <span class="text-xs font-medium text-notion-muted tabular-nums">${groupExp > 0 ? `Exp: ${formatINR(groupExp)}` : ''}</span>
-        </button>
-        ${isCollapsed ? '' : `<div class="divide-y divide-notion-border">${items.map(renderRecordRow).join('')}</div>`}
-      </div>
-    `;
+  // Append only the next page, extending an existing month rather than
+  // creating duplicate month headings or replacing the visible DOM.
+  for (const group of groups.values()) {
+    const rows = document.getElementById(`record-rows-${group.key}`);
+    if (rows) {
+      if (!collapsedGroups.has(group.key)) rows.insertAdjacentHTML('beforeend', group.records.map(renderRecordRow).join(''));
+    } else {
+      container.insertAdjacentHTML('beforeend', renderGroup(group));
+    }
   }
-  container.innerHTML = html;
+  renderedCount = nextCount;
+  visibleLimit = nextCount;
+  updatePagination();
 }
 
 function renderRecordRow(r) {
@@ -97,4 +147,4 @@ function renderRecordRow(r) {
   `;
 }
 
-export { toggleGroup, renderGroupedList, renderRecordRow };
+export { toggleGroup, renderGroupedList, renderRecordRow, resetListPagination, stopListPagination, loadMoreRecords };

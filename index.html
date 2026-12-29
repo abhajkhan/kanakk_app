@@ -252,18 +252,27 @@
           </div>
         </div>
 
-        <!-- Date Presets + On or After -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-medium text-notion-muted mr-1">Date:</span>
-          <button data-preset="all" data-click="setDatePreset" data-value="all" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">All Time</button>
-          <button data-preset="month" data-click="setDatePreset" data-value="month" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">This Month</button>
-          <button data-preset="30days" data-click="setDatePreset" data-value="30days" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">Last 30 Days</button>
-          <button data-preset="7days" data-click="setDatePreset" data-value="7days" class="date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border transition">Last 7 Days</button>
-
-          <div class="flex items-center gap-1.5 ml-auto sm:ml-2">
-            <label for="dateFromInput" class="text-xs text-notion-muted whitespace-nowrap">On or after:</label>
-            <input type="date" id="dateFromInput" data-change="onManualDateChange" class="px-2 py-1 rounded-md border border-notion-border text-xs bg-white text-notion-text" />
+        <!-- Compact date filter; custom fields appear only when needed. -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="dateModeSelect" class="text-xs font-medium text-notion-muted">Date:</label>
+          <select id="dateModeSelect" data-change="setDateMode" class="max-w-full px-3 py-1.5 rounded-lg border border-notion-border bg-white text-sm text-notion-text">
+            <option value="all">All Time</option>
+            <option value="month">This Month</option>
+            <option value="30days">Last 30 Days</option>
+            <option value="7days">Last 7 Days</option>
+            <option value="after">On or after</option>
+            <option value="before">On or before</option>
+            <option value="between">Between dates</option>
+          </select>
+          <div id="dateFromField" class="hidden flex items-center gap-1.5 min-w-0">
+            <label for="dateFromInput" class="text-xs text-notion-muted">From</label>
+            <input type="date" id="dateFromInput" data-change="onManualDateChange" class="min-w-0 max-w-full px-2 py-1.5 rounded-lg border border-notion-border text-sm bg-white text-notion-text" />
           </div>
+          <div id="dateToField" class="hidden flex items-center gap-1.5 min-w-0">
+            <label for="dateToInput" class="text-xs text-notion-muted">To</label>
+            <input type="date" id="dateToInput" data-change="onManualDateChange" class="min-w-0 max-w-full px-2 py-1.5 rounded-lg border border-notion-border text-sm bg-white text-notion-text" />
+          </div>
+          <p id="dateFilterMessage" role="status" class="hidden w-full text-xs text-notion-muted"></p>
         </div>
 
         <!-- Tag Filter Pills -->
@@ -284,6 +293,10 @@
       <!-- VIEW 1: Grouped List / Table -->
       <main id="viewList" class="space-y-4">
         <div id="groupedListContainer" class="space-y-3.5"></div>
+        <div id="listPagination" class="hidden flex flex-col items-center gap-2 py-2">
+          <p id="listPageStatus" class="text-xs text-notion-muted tabular-nums" aria-live="polite"></p>
+          <button id="loadMoreRecordsBtn" type="button" data-click="loadMoreRecords" class="rounded-lg border border-notion-border bg-white px-4 py-2 text-sm font-medium hover:bg-notion-hover transition">Load more</button>
+        </div>
 
         <!-- Sticky Footer SUM Bar -->
         <div class="sticky bottom-16 sm:bottom-4 z-20 rounded-xl bg-white/95 backdrop-blur border border-notion-border notion-shadow px-4 py-3 flex items-center justify-between">
