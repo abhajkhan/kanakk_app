@@ -9,6 +9,7 @@ export const state = {
   allExpenses: [],
   filteredRecords: [],
   activeView: 'list',
+  dateFilterMode: 'all',
   activeTagFilters: new Set(),
   formTags: new Set(),
   selectedCalendarDate: todayISO(),

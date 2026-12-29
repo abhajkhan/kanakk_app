@@ -2,10 +2,13 @@ import { state } from '../state.js';
 import { NOTION_COLORS } from '../constants.js';
 import { getFilterTags } from '../services/sheet-tags.js';
 import { recordTags, tagKey } from '../utils/tags.js';
-import { escapeHtml, isoOffsetDays, formatINR } from '../utils/format.js';
+import { escapeHtml, formatINR } from '../utils/format.js';
 import { renderActiveView } from '../views/index.js';
 
-let activeDatePreset = 'all';
+import { dateRange, matchesDate } from '../utils/date-filter.js';
+import { resetListPagination } from '../views/list.js';
+
+let lastFilterKey = null;
 
 function renderTagFilterBar() {
   const container = document.getElementById('sheetTagFilterBar');
@@ -35,32 +38,23 @@ function toggleTagFilter(name) {
   applyFilters();
 }
 
-function setDatePreset(preset) {
-  activeDatePreset = preset;
-  const input = document.getElementById('dateFromInput');
-  if (preset === 'all') input.value = '';
-  else if (preset === 'month') {
-    const d = new Date();
-    input.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-  } else if (preset === '30days') input.value = isoOffsetDays(29);
-  else if (preset === '7days') input.value = isoOffsetDays(6);
-  updateDatePresetButtons();
+function updateDateControls() {
+  const mode = state.dateFilterMode;
+  document.getElementById('dateModeSelect').value = mode;
+  document.getElementById('dateFromField').classList.toggle('hidden', mode !== 'after' && mode !== 'between');
+  document.getElementById('dateToField').classList.toggle('hidden', mode !== 'before' && mode !== 'between');
+}
+
+function setDateMode(mode) {
+  state.dateFilterMode = mode;
+  document.getElementById('dateFromInput').value = '';
+  document.getElementById('dateToInput').value = '';
+  updateDateControls();
   applyFilters();
 }
 
 function onManualDateChange() {
-  activeDatePreset = 'custom';
-  updateDatePresetButtons();
   applyFilters();
-}
-
-function updateDatePresetButtons() {
-  document.querySelectorAll('.date-preset-btn').forEach(btn => {
-    const isActive = btn.dataset.preset === activeDatePreset;
-    btn.className = isActive
-      ? 'date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border bg-[#37352f] text-white border-[#37352f] transition'
-      : 'date-preset-btn px-2.5 py-1 rounded-md text-xs font-medium border bg-white text-notion-muted border-notion-border hover:bg-notion-hover transition';
-  });
 }
 
 function resetFilters() {
@@ -68,9 +62,10 @@ function resetFilters() {
   document.getElementById('typeFilter').value = 'All';
   document.getElementById('sortSelect').value = 'date-desc';
   document.getElementById('dateFromInput').value = '';
-  activeDatePreset = 'all';
+  document.getElementById('dateToInput').value = '';
+  state.dateFilterMode = 'all';
   state.activeTagFilters.clear();
-  updateDatePresetButtons();
+  updateDateControls();
   renderTagFilterBar();
   applyFilters();
 }
@@ -79,7 +74,17 @@ function applyFilters() {
   const search = document.getElementById('searchInput').value.trim().toLowerCase();
   const tag = document.getElementById('typeFilter').value;
   const sort = document.getElementById('sortSelect').value;
-  const dateFrom = document.getElementById('dateFromInput').value;
+  const range = dateRange(state.dateFilterMode, document.getElementById('dateFromInput').value, document.getElementById('dateToInput').value);
+  const message = document.getElementById('dateFilterMessage');
+  message.textContent = range.message;
+  message.classList.toggle('hidden', !range.message);
+
+  // Snapshot refreshes keep the loaded page; changes to any filter or sheet reset it.
+  const filterKey = JSON.stringify([state.currentUser?.uid, state.activeSheetId, search, tag, sort, state.dateFilterMode, range.from, range.to, [...state.activeTagFilters].sort()]);
+  if (filterKey !== lastFilterKey) {
+    resetListPagination();
+    lastFilterKey = filterKey;
+  }
 
   state.filteredRecords = state.allExpenses.filter(r => {
     if (r.sheetId !== state.activeSheetId) return false;
@@ -88,7 +93,7 @@ function applyFilters() {
       if (!hay.includes(search)) return false;
     }
     if (tag !== 'All' && r.tag !== tag) return false;
-    if (dateFrom && r.date < dateFrom) return false;
+    if (!matchesDate(r.date, range)) return false;
     if (state.activeTagFilters.size > 0) {
       const tags = recordTags(r);
       if (!(tags.length ? tags.some(name => state.activeTagFilters.has(tagKey(name))) : state.activeTagFilters.has(''))) return false;
@@ -128,4 +133,4 @@ function updateSummaries() {
   document.getElementById('footerSum').textContent = formatINR(sumVal);
 }
 
-export { renderTagFilterBar, toggleTagFilter, setDatePreset, onManualDateChange, updateDatePresetButtons, resetFilters, applyFilters };
+export { renderTagFilterBar, toggleTagFilter, setDateMode, onManualDateChange, updateDateControls, resetFilters, applyFilters };

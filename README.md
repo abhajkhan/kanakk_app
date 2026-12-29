@@ -114,3 +114,18 @@ tags remain filterable, and a deleted tag can be re-added.
 CSV export uses Tags and Type columns; import also accepts the legacy Category
 and Tags format. Imported tag definitions are added to the target sheet only.
 Tag catalogue changes require an online Firestore transaction.
+
+## Table pagination and date filtering
+
+The date dropdown supports All Time, This Month, Last 30 Days, Last 7 Days,
+On or after, On or before, and Between dates. Custom dates are inclusive;
+incomplete or reversed ranges display a hint and temporarily show all dates.
+Only the Last 7 Days preset uses a weekly section; other views group by month.
+
+The table renders the first 50 matching records in the selected sort order
+(newest first by default). An IntersectionObserver loads the next page near the
+bottom, with a Load more button as a fallback. Existing months are extended
+without duplicate headers. Changing filters, sort or sheet resets the page.
+All matching records still participate in totals, chart, calendar, and CSV export.
+Pagination is client-side rendering, not a Firestore cursor: the existing full
+snapshot subscription is retained for offline use and complete aggregates.

@@ -3,11 +3,11 @@ import { state } from './state.js';
 import { startAuth, setAuthMode, signInWithGoogle, handleEmailAuth, signOutUser } from './features/auth.js';
 import { switchSheet, openSheetsModal, closeSheetsModal, createSheet, closeRenameSheet, submitRenameSheet } from './features/sheets.js';
 import { openTagsModal, closeTagsModal, addTag, deleteTag } from './features/tags.js';
-import { toggleTagFilter, setDatePreset, onManualDateChange, resetFilters, applyFilters, updateDatePresetButtons } from './features/filters.js';
+import { toggleTagFilter, setDateMode, onManualDateChange, resetFilters, applyFilters, updateDateControls } from './features/filters.js';
 import { openRecordModal, closeRecordModal, setFormType, toggleFormTag, saveRecord, confirmDeleteRecord, promptDeleteById } from './features/records.js';
 import { handleCSVImport, exportCSV } from './features/csv.js';
 import { switchView } from './views/index.js';
-import { toggleGroup } from './views/list.js';
+import { toggleGroup, loadMoreRecords } from './views/list.js';
 import { changeCalendarMonth, goCalendarToday, selectCalendarDay } from './views/calendar.js';
 import { bindConfirmation, closeConfirm, showToast } from './ui/feedback.js';
 
@@ -33,7 +33,7 @@ const actions = {
     promptDeleteById: (_, el) => promptDeleteById(el.dataset.value, el.dataset.name),
     exportCSV: () => exportCSV(),
     resetFilters: () => resetFilters(),
-    setDatePreset: (_, el) => setDatePreset(el.dataset.value),
+    loadMoreRecords,
     toggleTagFilter: (_, el) => toggleTagFilter(el.dataset.value),
     switchView: (_, el) => switchView(el.dataset.value),
     toggleGroup: (_, el) => toggleGroup(el.dataset.value),
@@ -46,6 +46,7 @@ const actions = {
     switchSheet: (_, el) => switchSheet(el.value),
     applyFilters: () => applyFilters(),
     onManualDateChange: () => onManualDateChange(),
+    setDateMode: (_, el) => setDateMode(el.value),
     handleCSVImport: event => handleCSVImport(event),
   },
   input: {
@@ -76,7 +77,7 @@ for (const [eventType, handlers] of Object.entries(actions)) {
 }
 
 bindConfirmation();
-updateDatePresetButtons();
+updateDateControls();
 startAuth();
 
 if ('serviceWorker' in navigator) {
