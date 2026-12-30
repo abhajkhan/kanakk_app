@@ -132,8 +132,8 @@ snapshot subscription is retained for offline use and complete aggregates.
 
 ## Calendar daily totals and last-used sheet
 
-Selecting a calendar date shows total spending, income and net for that day,
-using the same filtered records as the daily list. Empty days show zero totals.
+Selecting a calendar date shows only daily expenses above the day's records,
+using the same filtered records as the daily list. Empty days show ₹0.00.
 The app remembers the last selected or created sheet using account-scoped
 localStorage, restoring it after reload or reopening on the same browser/PWA.
 If the sheet no longer exists, the app selects an available sheet. An incomplete

@@ -61,13 +61,8 @@ function renderCalendar() {
   document.getElementById('calendarGrid').innerHTML = html;
 
   const dayItems = recordsByDate.get(state.selectedCalendarDate) || [];
-  const { expense, income, net } = summarizeRecords(dayItems);
+  const { expense } = summarizeRecords(dayItems);
   document.getElementById('calendarDayExpense').textContent = formatINR(expense);
-  document.getElementById('calendarDayIncome').textContent = formatINR(income);
-  const netEl = document.getElementById('calendarDayNet');
-  netEl.textContent = (net < 0 ? '-' : '') + formatINR(net);
-  netEl.classList.toggle('text-rose-700', net < 0);
-  netEl.classList.toggle('text-emerald-700', net > 0);
   document.getElementById('calendarDayTitle').textContent = `${formatDateDisplay(state.selectedCalendarDate)} (${dayItems.length})`;
   document.getElementById('calendarDayEntries').innerHTML = dayItems.length === 0
     ? `<p class="text-xs text-notion-muted py-4 text-center">No entries on this day.</p>`
