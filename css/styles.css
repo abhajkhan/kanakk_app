@@ -187,3 +187,23 @@ body {
 .loading-brand-bars i + i { background: #ed2454; }
 .loading-brand-name { font-weight: 750; font-size: 28px; letter-spacing: -1.2px; line-height: 1.2; }
 .loading-brand-status { color: #b4b2ae; font-size: 12px; text-align: center; margin-top: 8px; }
+
+/* A small cloud-status cue on the logo keeps the sheet heading prominent.
+   Full text lives in the More menu; symbols distinguish states without color. */
+.app-brand-with-sync { position: relative; display: flex; flex: 0 0 auto; }
+.app-sync-indicator {
+  --sync-color: #6b6b66;
+  position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center;
+  width: 17px; height: 17px; border-radius: 50%; border: 2px solid #fff;
+  background: var(--sync-color); color: white; font-size: 10px; font-weight: 750; line-height: 1;
+}
+.app-sync-detail { --sync-color: #6b6b66; padding: 10px 11px; margin: 0 0 12px; border-radius: 8px; background: #f7f7f5; }
+.app-sync-detail-heading { display: flex; align-items: center; gap: 7px; color: #37352f; font-size: 13px; font-weight: 650; }
+.app-sync-detail-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--sync-color); }
+.app-sync-detail p { margin: 4px 0 0 15px; color: #65635d; font-size: 12px; line-height: 1.45; }
+.app-sync-indicator[data-status="synced"], .app-sync-detail[data-status="synced"] { --sync-color: #267657; }
+.app-sync-indicator[data-status="syncing"], .app-sync-detail[data-status="syncing"],
+.app-sync-indicator[data-status="offline-pending"], .app-sync-detail[data-status="offline-pending"] { --sync-color: #9b6416; }
+.app-sync-indicator[data-status="cached"], .app-sync-detail[data-status="cached"] { --sync-color: #826b40; }
+.app-sync-indicator[data-status="error"], .app-sync-detail[data-status="error"] { --sync-color: #a93636; }
+.sync-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

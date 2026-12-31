@@ -103,7 +103,13 @@
     <header class="app-header sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-notion-border">
       <div class="app-header-inner max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
         <div class="app-sheet-control">
-          <img src="./icon-192.png" alt="Kanakk" class="app-brand-logo" width="32" height="32" />
+          <div class="app-brand-with-sync">
+            <img src="./icon-192.png" alt="Kanakk" class="app-brand-logo" width="32" height="32" />
+            <span id="syncIndicator" data-status="checking" title="Checking sync" class="app-sync-indicator">
+              <span id="syncSymbol" aria-hidden="true">…</span>
+              <span id="syncAnnouncement" class="sync-sr-only" role="status" aria-live="polite" aria-atomic="true">Checking sync</span>
+            </span>
+          </div>
           <div class="app-sheet-picker">
             <div class="app-sheet-label">
               <h1 id="activeSheetName">Select sheet</h1>
@@ -335,6 +341,13 @@
           <div id="userName">User</div>
           <div id="userEmail"></div>
         </div>
+      </div>
+      <div id="syncMore" class="app-sync-detail" data-status="checking">
+        <div class="app-sync-detail-heading">
+          <span class="app-sync-detail-dot" aria-hidden="true"></span>
+          <span id="syncLabel">Checking sync</span>
+        </div>
+        <p id="syncDetail">Waiting for sheet and expense data from Firestore.</p>
       </div>
       <div class="app-more-group">
         <button type="button" data-click="openSheetsModal" class="app-more-option">

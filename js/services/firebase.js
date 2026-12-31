@@ -24,7 +24,8 @@ import {
   writeBatch,
   runTransaction,
   onSnapshot,
-  enableIndexedDbPersistence
+  enableIndexedDbPersistence,
+  waitForPendingWrites
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // =========================================================================
@@ -59,4 +60,4 @@ function userDoc(name, id) {
   return doc(db, 'artifacts', appId, 'users', state.currentUser.uid, name, id);
 }
 
-export { auth, db, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, addDoc, setDoc, updateDoc, deleteDoc, query, where, getDocsFromServer, writeBatch, runTransaction, onSnapshot, userCol, userDoc };
+export { auth, db, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, addDoc, setDoc, updateDoc, deleteDoc, query, where, getDocsFromServer, writeBatch, runTransaction, onSnapshot, waitForPendingWrites, userCol, userDoc };

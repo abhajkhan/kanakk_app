@@ -223,3 +223,20 @@ entry-only motion. Explicit view and sheet changes fade the active view only,
 not pagination or snapshot updates. Rapid switches cancel previous fades.
 System reduced-motion settings disable interaction and loading animations.
 No new runtime dependencies, database or export calculation changes.
+
+### Cloud sync status
+
+The header logo carries a small status indicator; open More for its full
+description. It uses the existing sheets and expenses Firestore snapshots
+(with metadata events), plus a non-blocking SDK pending-write confirmation.
+Synced requires both collections to report server-current, no pending local
+writes, and the SDK queue to be acknowledged. Cached, syncing, offline,
+offline with pending changes, checking, and unconfirmed/error are distinct
+states. Device connectivity is a hint, not proof of backend connectivity.
+On reconnect, fresh metadata is required before showing Synced again.
+
+The indicator is informational. It does not initiate reads, modify/retry any
+writes, block navigation, change persistence settings, or affect export guards.
+The local cache is not guaranteed to be persisted to disk (the existing
+Firestore persistence setup is unchanged). Read-only legacy categories are
+not part of the sheets/expenses sync status.
