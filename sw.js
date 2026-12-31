@@ -1,5 +1,5 @@
 // Increment the cache version whenever deployable frontend assets change.
-const CACHE_NAME = 'kanakk-v8';
+const CACHE_NAME = 'kanakk-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,7 @@ const ASSETS = [
   './js/tailwind-config.js',
   './js/ui/tag-style.js',
   './js/ui/feedback.js',
+  './js/ui/more-menu.js',
   './js/utils/csv.js',
   './js/utils/format.js',
   './js/utils/date-filter.js',

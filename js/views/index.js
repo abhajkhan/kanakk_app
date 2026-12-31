@@ -18,9 +18,9 @@ function switchView(view) {
 
   const mMap = { list: 'mTabList', overview: 'mTabOverview', calendar: 'mTabCalendar' };
   Object.entries(mMap).forEach(([k, id]) => {
-    document.getElementById(id).className = k === view
-      ? 'flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#37352f]'
-      : 'flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-notion-subtle';
+    const item = document.getElementById(id);
+    if (k === view) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
   });
 
   renderActiveView();

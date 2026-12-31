@@ -37,6 +37,7 @@ js/
     calendar.js          # Calendar navigation and daily records
   ui/
     feedback.js          # Toasts and confirmation dialog
+    more-menu.js         # Responsive More dialog and CSV picker
     tag-style.js         # Sheet-specific tag palette lookup
   utils/
     format.js            # Currency, dates and safe HTML display values
@@ -184,3 +185,20 @@ No Firestore schema changes, external export libraries, or QR functionality.
 
 Export logic lives in `js/features/export.js`, data/CSV helpers in
 `js/utils/export-*.js`, and Canvas/PDF rendering in `js/export/`.
+
+
+## Compact navigation (Phase 2)
+
+The sticky header contains the active sheet selector, Export, and More, at
+approximately 56px on mobile. The global Add Record action is in the mobile
+bottom navigation and in the desktop header; both are never visible together.
+The Calendar's contextual add-on-date action remains available.
+
+More opens a native modal dialog: a bottom sheet on mobile and a small panel
+on desktop. It contains account details, Manage sheets, Manage tags, Import
+CSV and Sign out. The dialog closes before opening another action, supports
+Escape/backdrop dismissal, and retains the native file picker and export flow.
+The More dialog also closes when the authenticated session changes.
+The narrowest mobile screens show an icon-only Export action with an accessible
+label. Bottom navigation and the filtered-total bar respect bottom safe areas.
+QR code generation remains deferred.

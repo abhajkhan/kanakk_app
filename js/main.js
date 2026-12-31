@@ -11,6 +11,7 @@ import { switchView } from './views/index.js';
 import { toggleGroup, loadMoreRecords } from './views/list.js';
 import { changeCalendarMonth, goCalendarToday, selectCalendarDay } from './views/calendar.js';
 import { bindConfirmation, closeConfirm, showToast } from './ui/feedback.js';
+import { openMoreMenu, closeMoreMenu, bindMoreMenu, chooseImportCSV } from './ui/more-menu.js';
 
 // Each data-* action maps explicitly to a handler. No inline JavaScript or eval.
 // Delegation also supports elements created later by list/chart/calendar renderers.
@@ -18,11 +19,12 @@ const actions = {
   click: {
     signInWithGoogle: () => signInWithGoogle(),
     setAuthMode: (_, el) => setAuthMode(el.dataset.value),
-    signOutUser: () => signOutUser(),
-    openSheetsModal: () => openSheetsModal(),
+    signOutUser: () => { closeMoreMenu(); return signOutUser(); },
+    openSheetsModal: () => { closeMoreMenu(); openSheetsModal(); },
     closeSheetsModal: () => closeSheetsModal(),
     closeRenameSheet: () => closeRenameSheet(),
-    openTagsModal: () => openTagsModal(),
+    openTagsModal: () => { closeMoreMenu(); openTagsModal(); },
+    openMoreMenu, closeMoreMenu, chooseImportCSV,
     closeTagsModal: () => closeTagsModal(),
     deleteTag: (_, el) => deleteTag(el.dataset.value),
     openRecordModal: (_, el) => openRecordModal(el.dataset.value ?? null),
@@ -79,6 +81,7 @@ for (const [eventType, handlers] of Object.entries(actions)) {
 }
 
 document.getElementById('exportModal').addEventListener('close', discardExportSession);
+bindMoreMenu();
 bindConfirmation();
 updateDateControls();
 startAuth();

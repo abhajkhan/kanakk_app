@@ -1,6 +1,7 @@
 import { state } from '../state.js';
 import { addDoc, onSnapshot, userCol } from './firebase.js';
 import { showToast } from '../ui/feedback.js';
+import { closeMoreMenu } from '../ui/more-menu.js';
 import { refreshActiveSheet, selectActiveSheet } from '../features/sheets.js';
 import { getLastSheetId, resolveSheetSelection } from '../utils/sheet-preference.js';
 
@@ -9,6 +10,7 @@ let unsubLegacyCategories = null;
 let unsubExpenses = null;
 
 function detachDataListeners() {
+  closeMoreMenu();
   document.getElementById('exportModal')?.close();
   if (unsubSheets) { unsubSheets(); unsubSheets = null; }
   if (unsubLegacyCategories) { unsubLegacyCategories(); unsubLegacyCategories = null; }
