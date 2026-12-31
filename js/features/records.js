@@ -5,6 +5,7 @@ import { todayISO, escapeHtml } from '../utils/format.js';
 import { NOTION_COLORS } from '../constants.js';
 import { getSheetTags } from '../services/sheet-tags.js';
 import { recordTags, tagKey, normalizeTags } from '../utils/tags.js';
+import { recordWriteTimestamps } from '../utils/record-order.js';
 
 let formType = 'Expense';
 let formSheetId = null;
@@ -98,6 +99,8 @@ async function saveRecord(e) {
   const notes = document.getElementById('recordNotes').value.trim();
   if (!name || isNaN(rawAmount) || rawAmount <= 0 || !date) return;
 
+  const existing = id ? state.allExpenses.find(record => record.id === id && record.sheetId === formSheetId) : null;
+  if (id && !existing) { showToast('Record no longer available'); return; }
   const allowed = new Set(formTagOptions().map(tag => tagKey(tag.name)));
   const payload = {
     sheetId: formSheetId,
@@ -107,7 +110,7 @@ async function saveRecord(e) {
     date,
     tag: formType,
     notes,
-    updatedAt: Date.now(),
+    ...recordWriteTimestamps(existing),
   };
 
   closeRecordModal();

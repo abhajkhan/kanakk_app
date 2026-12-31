@@ -5,6 +5,7 @@ import { addTags, recordTags, tagKey } from '../utils/tags.js';
 import { showToast } from '../ui/feedback.js';
 import { todayISO } from '../utils/format.js';
 import { parseExpenseCSV, quoteCSVField } from '../utils/csv.js';
+import { recordWriteTimestamps } from '../utils/record-order.js';
 
 async function handleCSVImport(event) {
   const file = event.target.files[0];
@@ -27,7 +28,7 @@ async function handleCSVImport(event) {
         ...record,
         sheetId,
         categories: [...new Set(recordTags(record).map(name => canonical.get(tagKey(name)) || name))],
-        updatedAt: Date.now(),
+        ...recordWriteTimestamps(null),
       });
       count++;
     }

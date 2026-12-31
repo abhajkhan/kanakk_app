@@ -139,3 +139,14 @@ localStorage, restoring it after reload or reopening on the same browser/PWA.
 If the sheet no longer exists, the app selects an available sheet. An incomplete
 offline snapshot does not overwrite the saved preference. This preference is
 device/browser-local; it does not require changes to Firestore or sync between devices.
+
+
+## Record ordering
+
+Date: Newest (the default) sorts by transaction date descending, then by
+immutable creation timestamp in milliseconds. Date: Oldest reverses both.
+New manual and imported records store `createdAt` and `updatedAt`; editing
+updates only `updatedAt`. Existing records use their available `updatedAt`
+when creation time is absent, and freeze that value on first edit. Records
+without a usable timestamp remain sortable after known times on the same
+date, using document IDs for deterministic ties. No bulk migration is needed.
