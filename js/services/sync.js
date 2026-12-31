@@ -1,6 +1,7 @@
 import { state } from '../state.js';
 import { addDoc, onSnapshot, userCol } from './firebase.js';
 import { showToast } from '../ui/feedback.js';
+import { closeMoreMenu } from '../ui/more-menu.js';
 import { refreshActiveSheet, selectActiveSheet } from '../features/sheets.js';
 import { getLastSheetId, resolveSheetSelection } from '../utils/sheet-preference.js';
 
@@ -9,12 +10,16 @@ let unsubLegacyCategories = null;
 let unsubExpenses = null;
 
 function detachDataListeners() {
+  closeMoreMenu();
+  document.getElementById('exportModal')?.close();
   if (unsubSheets) { unsubSheets(); unsubSheets = null; }
   if (unsubLegacyCategories) { unsubLegacyCategories(); unsubLegacyCategories = null; }
   if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
   state.sheets = [];
   state.legacyCategories = [];
   state.allExpenses = [];
+  state.expensesReady = false;
+  state.expensesFromCache = true;
   state.filteredRecords = [];
   state.activeTagFilters.clear();
   selectActiveSheet(null);
@@ -62,11 +67,14 @@ function attachDataListeners() {
     console.warn('Legacy tag palette unavailable', err);
   });
 
-  unsubExpenses = onSnapshot(userCol('expenses'), snapshot => {
+  unsubExpenses = onSnapshot(userCol('expenses'), { includeMetadataChanges: true }, snapshot => {
     if (state.currentUser?.uid !== uid) return;
     state.allExpenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.expensesReady = true;
+    state.expensesFromCache = !!snapshot.metadata?.fromCache || !!snapshot.metadata?.hasPendingWrites;
     refreshActiveSheet();
   }, err => {
+    state.expensesReady = false;
     showToast('Sync error (expenses)');
     console.error(err);
   });

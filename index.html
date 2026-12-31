@@ -96,111 +96,33 @@
   <!-- MAIN APP CONTAINER -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-notion-border">
-      <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <!-- Brand + Sheet Switcher -->
-          <div class="flex items-center gap-2 min-w-0">
-            <div id="activeSheetEmoji" class="w-8 h-8 rounded-lg bg-notion-hover border border-notion-border flex items-center justify-center text-base shrink-0 select-none">
-              ✍️
-            </div>
-            <div class="flex items-center gap-1.5 min-w-0">
-              <select
-                id="sheetSwitcher"
-                data-change="switchSheet"
-                class="max-w-[160px] sm:max-w-[220px] font-semibold text-sm sm:text-base text-notion-text bg-transparent hover:bg-notion-hover rounded-lg px-2 py-1 border border-transparent hover:border-notion-border focus:outline-none truncate cursor-pointer"
-                title="Switch Expense Sheet"
-              >
-                <!-- Populated dynamically -->
-              </select>
-              <button
-                data-click="openSheetsModal"
-                class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted hover:text-notion-text transition shrink-0"
-                title="Manage Sheets (Create / Rename / Delete)"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- User Profile + Sync Indicator + Sign Out -->
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              Synced
-            </span>
-
-            <div class="flex items-center gap-2 pl-1">
-              <img id="userAvatar" src="" alt="" class="w-7 h-7 rounded-full border border-notion-border object-cover hidden" />
-              <div id="userAvatarFallback" class="w-7 h-7 rounded-full bg-[#37352f] text-white text-xs font-semibold flex items-center justify-center">U</div>
-              <div class="hidden sm:block text-left leading-tight max-w-[140px]">
-                <div id="userName" class="text-xs font-semibold text-notion-text truncate">User</div>
-                <div id="userEmail" class="text-[10px] text-notion-muted truncate"></div>
-              </div>
-            </div>
-
-            <button
-              data-click="signOutUser"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-notion-muted hover:text-rose-700 hover:bg-rose-50 border border-notion-border transition"
-              title="Sign Out"
-            >
-              Sign Out
-            </button>
-          </div>
+    <!-- Compact sticky header: one row at every viewport width. -->
+    <header class="app-header sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-notion-border">
+      <div class="app-header-inner max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="app-sheet-control">
+          <div id="activeSheetEmoji" class="app-sheet-emoji" aria-hidden="true">✍️</div>
+          <select id="sheetSwitcher" data-change="switchSheet" class="app-sheet-select" aria-label="Switch expense sheet" title="Switch expense sheet">
+            <!-- Populated dynamically -->
+          </select>
         </div>
-
-        <!-- Action Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button
-              data-click="openRecordModal"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#37352f] hover:bg-[#24231f] text-white text-xs sm:text-sm font-medium transition shadow-sm"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-              <span>Add Record</span>
-            </button>
-
-            <button
-              data-click="openSheetsModal"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs sm:text-sm font-medium border border-notion-border transition"
-            >
-              <span>Sheets</span>
-            </button>
-
-            <button
-              data-click="openTagsModal"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs sm:text-sm font-medium border border-notion-border transition"
-            >
-              <span>Tags</span>
-            </button>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <label
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs font-medium border border-notion-border transition cursor-pointer"
-              title="Import Notion CSV into active sheet"
-            >
-              <svg class="w-3.5 h-3.5 text-notion-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-              <span>Import CSV</span>
-              <input type="file" accept=".csv,text/csv" class="hidden" data-change="handleCSVImport" />
-            </label>
-
-            <button
-              data-click="exportCSV"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs font-medium border border-notion-border transition"
-              title="Export active sheet as CSV"
-            >
-              <svg class="w-3.5 h-3.5 text-notion-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-              <span>Export</span>
-            </button>
-          </div>
+        <div class="app-header-actions">
+          <button type="button" data-click="openRecordModal" class="app-header-button app-add-desktop" aria-label="Add record">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+            <span>Add Record</span>
+          </button>
+          <button type="button" data-click="openExportModal" class="app-header-button app-export-button" aria-label="Export report" title="Export filtered report or statement">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            <span>Export</span>
+          </button>
+          <button type="button" id="moreMenuTrigger" data-click="openMoreMenu" class="app-header-button app-more-button" aria-label="More actions" aria-haspopup="dialog" aria-controls="moreMenu" aria-expanded="false" title="More actions">
+            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="12" cy="19" r="1.75"/></svg>
+          </button>
         </div>
       </div>
     </header>
 
     <!-- Main Content -->
-    <div class="max-w-6xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 sm:pb-12 flex-1">
+    <div class="app-content max-w-6xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex-1">
 
       <!-- Summary Pills -->
       <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
@@ -299,7 +221,7 @@
         </div>
 
         <!-- Sticky Footer SUM Bar -->
-        <div class="sticky bottom-16 sm:bottom-4 z-20 rounded-xl bg-white/95 backdrop-blur border border-notion-border notion-shadow px-4 py-3 flex items-center justify-between">
+        <div class="app-filtered-total sticky z-20 rounded-xl bg-white/95 backdrop-blur border border-notion-border notion-shadow px-4 py-3 flex items-center justify-between">
           <span class="text-xs font-medium text-notion-muted uppercase tracking-wider">Filtered Total</span>
           <div class="flex items-baseline gap-2">
             <span class="text-xs font-semibold text-notion-subtle tracking-wider">SUM</span>
@@ -370,22 +292,64 @@
       </section>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar -->
-    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-notion-border grid grid-cols-4 h-14">
-      <button id="mTabList" data-click="switchView" data-value="list" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
-        <span class="text-base leading-none">📋</span><span>Table</span>
+    <!-- Mobile navigation: the only global Add Record action on small screens. -->
+    <nav id="mobileNav" class="app-mobile-nav" aria-label="Main navigation">
+      <button type="button" id="mTabList" data-click="switchView" data-value="list" class="app-nav-item" aria-current="page">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11"/></svg><span>Table</span>
       </button>
-      <button id="mTabOverview" data-click="switchView" data-value="overview" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
-        <span class="text-base leading-none">📊</span><span>Overview</span>
+      <button type="button" id="mTabOverview" data-click="switchView" data-value="overview" class="app-nav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16V9m5 7V4m5 12v-5"/></svg><span>Overview</span>
       </button>
-      <button id="mTabCalendar" data-click="switchView" data-value="calendar" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium">
-        <span class="text-base leading-none">📅</span><span>Calendar</span>
+      <button type="button" id="mTabCalendar" data-click="switchView" data-value="calendar" class="app-nav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M7 3v4m10-4v4M3 10h18"/></svg><span>Calendar</span>
       </button>
-      <button data-click="openRecordModal" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#37352f]">
-        <span class="w-6 h-6 rounded-full bg-[#37352f] text-white flex items-center justify-center text-sm leading-none">+</span><span>Add</span>
+      <button type="button" data-click="openRecordModal" class="app-nav-item app-nav-add" aria-label="Add record">
+        <span class="app-nav-add-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg></span><span>Add</span>
       </button>
     </nav>
   </div>
+
+  <!-- More actions: mobile bottom sheet, desktop panel. Native dialog manages focus and Escape. -->
+  <dialog id="moreMenu" class="app-more-menu" aria-labelledby="moreMenuTitle" data-click="closeMoreMenu" data-self>
+    <div class="app-more-panel">
+      <div class="app-more-grabber" aria-hidden="true"></div>
+      <div class="app-more-heading">
+        <h2 id="moreMenuTitle">More</h2>
+        <button type="button" data-click="closeMoreMenu" class="app-more-close" aria-label="Close more actions" autofocus>
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="app-more-profile">
+        <img id="userAvatar" src="" alt="" class="app-profile-avatar hidden" />
+        <div id="userAvatarFallback" class="app-profile-avatar app-profile-fallback" aria-hidden="true">U</div>
+        <div class="app-profile-identity">
+          <div id="userName">User</div>
+          <div id="userEmail"></div>
+        </div>
+      </div>
+      <div class="app-more-group">
+        <button type="button" data-click="openSheetsModal" class="app-more-option">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>
+          <span>Manage sheets</span><span class="app-more-chevron" aria-hidden="true">›</span>
+        </button>
+        <button type="button" data-click="openTagsModal" class="app-more-option">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4v7l9 9 8-8-9-9H4a1 1 0 0 0-1 1Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>
+          <span>Manage tags</span><span class="app-more-chevron" aria-hidden="true">›</span>
+        </button>
+        <button type="button" data-click="chooseImportCSV" class="app-more-option">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16v4h18v-4M12 16V3m-5 5 5-5 5 5"/></svg>
+          <span>Import CSV</span><span class="app-more-chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div class="app-more-group">
+        <button type="button" data-click="signOutUser" class="app-more-option app-more-signout">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 4H5v16h5m5-12 4 4-4 4m-7-4h11"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+  <input id="csvImportInput" type="file" accept=".csv,text/csv" hidden data-change="handleCSVImport" />
 
   <!-- ADD / EDIT RECORD MODAL -->
   <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeRecordModal" data-self>
@@ -555,6 +519,52 @@
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-full bg-[#37352f] text-white text-sm font-medium shadow-lg animate-fade-in-up pointer-events-none">
     Saved
   </div>
+
+  <dialog id="exportModal" class="export-dialog" aria-labelledby="exportTitle">
+    <div class="export-heading">
+      <div><h2 id="exportTitle">Export report</h2><p id="exportSheet"></p></div>
+      <button type="button" data-click="closeExportModal" aria-label="Close export" class="export-close">×</button>
+    </div>
+    <div class="export-body">
+      <label for="exportMode">Report type</label>
+      <select id="exportMode" data-change="setExportMode">
+        <option value="summary">Visual Summary · PNG</option>
+        <option value="statement">Statement · PDF</option>
+        <option value="csv">Raw CSV</option>
+      </select>
+      <label for="exportPreset">Date range</label>
+      <select id="exportPreset" data-change="setExportPreset">
+        <option value="current">Current Table filters</option>
+        <option id="exportSince" value="since">Since last export</option>
+        <option value="month">This Month</option>
+        <option value="last-month">Last Month</option>
+        <option value="custom">Custom Range</option>
+      </select>
+      <div class="export-dates">
+        <label>From<input id="exportFrom" type="date" data-change="setExportDate"></label>
+        <label>To<input id="exportTo" type="date" data-change="setExportDate"></label>
+      </div>
+      <p id="exportHint" class="export-muted"></p>
+      <p id="exportCacheWarning" class="export-warning" hidden>Using cached records. Reconnect for a complete statement; the last-export date will not advance from cached data.</p>
+      <div id="exportTagSection">
+        <label>Tags (optional)</label>
+        <div id="exportTags" class="export-tags"></div>
+      </div>
+      <div class="export-preview">
+        <p id="exportCount" aria-live="polite"></p>
+        <div id="exportPreview" class="export-totals"></div>
+      </div>
+    </div>
+    <div class="export-actions">
+      <button type="button" data-click="generateExport" id="exportGenerate" class="export-primary">Generate report</button>
+      <div class="export-action-row">
+        <button type="button" data-click="downloadExport" id="exportDownload" disabled>Download</button>
+        <button type="button" data-click="shareExport" id="exportShare" disabled>Share</button>
+      </div>
+      <button type="button" data-click="confirmExportSaved" id="exportConfirmSaved" hidden>I saved the statement · remember end date</button>
+      <p id="exportStatus" class="export-muted" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
 
   <script type="module" src="./js/main.js"></script>
 </body>

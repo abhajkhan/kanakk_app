@@ -28,7 +28,7 @@ export { parseCSVLine, parseNotionDate };
 
 // New exports use Tags + Type; legacy exports use Category + Tags (type).
 export function parseExpenseCSV(text) {
-  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(line => line.trim());
+  const lines = splitCSVRecords(text.replace(/^\uFEFF/, ''));
   if (lines.length < 2) return [];
   const headers = parseCSVLine(lines[0]).map(header => header.trim().toLowerCase());
   const column = predicate => headers.findIndex(predicate);
@@ -61,4 +61,23 @@ export function parseExpenseCSV(text) {
 
 export function quoteCSVField(value) {
   return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+}
+
+// Split on newlines outside quoted fields, preserving notes with line breaks.
+export function splitCSVRecords(text) {
+  const lines = [];
+  let start = 0, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '"') {
+      if (quoted && text[i + 1] === '"') i++;
+      else quoted = !quoted;
+    } else if (text[i] === '\n' && !quoted) {
+      const line = text.slice(start, i).replace(/\r$/, '');
+      if (line.trim()) lines.push(line);
+      start = i + 1;
+    }
+  }
+  const last = text.slice(start).replace(/\r$/, '');
+  if (last.trim()) lines.push(last);
+  return lines;
 }

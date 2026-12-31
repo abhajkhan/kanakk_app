@@ -7,6 +7,8 @@ export const state = {
   activeSheetId: null,
   legacyCategories: [],
   allExpenses: [],
+  expensesReady: false,
+  expensesFromCache: true,
   filteredRecords: [],
   activeView: 'list',
   dateFilterMode: 'all',
