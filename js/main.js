@@ -5,7 +5,8 @@ import { switchSheet, openSheetsModal, closeSheetsModal, createSheet, closeRenam
 import { openTagsModal, closeTagsModal, addTag, deleteTag } from './features/tags.js';
 import { toggleTagFilter, setDateMode, onManualDateChange, resetFilters, applyFilters, updateDateControls } from './features/filters.js';
 import { openRecordModal, closeRecordModal, setFormType, toggleFormTag, saveRecord, confirmDeleteRecord, promptDeleteById } from './features/records.js';
-import { handleCSVImport, exportCSV } from './features/csv.js';
+import { handleCSVImport } from './features/csv.js';
+import { openExportModal, closeExportModal, setExportMode, setExportPreset, setExportDate, toggleExportTag, generateExport, downloadExport, shareExport, confirmExportSaved, discardExportSession } from './features/export.js';
 import { switchView } from './views/index.js';
 import { toggleGroup, loadMoreRecords } from './views/list.js';
 import { changeCalendarMonth, goCalendarToday, selectCalendarDay } from './views/calendar.js';
@@ -31,7 +32,7 @@ const actions = {
     toggleFormTag: (_, el) => toggleFormTag(el.dataset.value),
     confirmDeleteRecord: () => confirmDeleteRecord(),
     promptDeleteById: (_, el) => promptDeleteById(el.dataset.value, el.dataset.name),
-    exportCSV: () => exportCSV(),
+    openExportModal, closeExportModal, toggleExportTag, generateExport, downloadExport, shareExport, confirmExportSaved,
     resetFilters: () => resetFilters(),
     loadMoreRecords,
     toggleTagFilter: (_, el) => toggleTagFilter(el.dataset.value),
@@ -48,6 +49,7 @@ const actions = {
     onManualDateChange: () => onManualDateChange(),
     setDateMode: (_, el) => setDateMode(el.value),
     handleCSVImport: event => handleCSVImport(event),
+    setExportMode, setExportPreset, setExportDate,
   },
   input: {
     applyFilters: () => applyFilters(),
@@ -76,6 +78,7 @@ for (const [eventType, handlers] of Object.entries(actions)) {
   });
 }
 
+document.getElementById('exportModal').addEventListener('close', discardExportSession);
 bindConfirmation();
 updateDateControls();
 startAuth();

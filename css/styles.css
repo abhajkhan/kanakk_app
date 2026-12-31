@@ -21,3 +21,41 @@ body {
 
 /* Appending records must not anchor scrolling to the pagination sentinel. */
 #listPagination { overflow-anchor: none; }
+
+/* Export report: native modal isolates focus and keeps the app underneath inert. */
+.export-dialog {
+  width: min(100% - 24px, 480px); max-height: 90dvh; margin: auto;
+  padding: 0; border: 1px solid #e2e4df; border-radius: 18px; color: #37352f;
+  background: white; box-shadow: 0 18px 72px #0003; overflow: auto;
+}
+.export-dialog::backdrop { background: #20241f66; }
+.export-heading { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 20px 12px; border-bottom: 1px solid #eeefeb; }
+.export-heading h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.export-heading p { margin: 3px 0 0; font-size: 13px; color: #656963; overflow-wrap: anywhere; }
+.export-close { font-size: 24px; line-height: 1; padding: 5px 9px; border-radius: 6px; }
+.export-body { padding: 16px 20px; display: grid; gap: 8px; }
+.export-body label { font-size: 12px; font-weight: 600; color: #545a53; }
+.export-body select, .export-body input { display: block; width: 100%; min-width: 0; padding: 9px; font: inherit; font-size: 14px; border: 1px solid #d9ddd6; border-radius: 8px; background: white; color: #272c27; }
+.export-dates { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.export-dates input { box-sizing: border-box; margin-top: 4px; }
+.export-muted { color: #656b65; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.export-warning { background: #fff5da; color: #7b5104; padding: 8px; border-radius: 5px; font-size: 12px; }
+.export-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.export-chip { border: 1px solid #d9ddd6; border-radius: 999px; padding: 4px 9px; font-size: 12px; overflow-wrap: anywhere; max-width: 100%; }
+.export-chip[aria-pressed="true"] { color: #fff; background: #365e4d; border-color: #365e4d; }
+.export-preview { padding: 10px; margin-top: 4px; border: 1px solid #e6e8e3; border-radius: 9px; background: #f7f8f6; }
+.export-preview > p { margin: 0 0 8px; font-size: 12px; color: #5c645c; }
+.export-totals { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 7px; }
+.export-totals > div { padding: 7px; border: 1px solid #e4e7e1; border-radius: 6px; background: white; min-width: 0; }
+.export-totals small { display: block; font-size: 10px; color: #656b65; }
+.export-totals strong { font-size: 14px; color: #25332a; overflow-wrap: anywhere; }
+.export-actions { padding: 12px 20px 20px; border-top: 1px solid #eeefeb; display: grid; gap: 8px; }
+.export-actions button { padding: 9px; border: 1px solid #d9ddd6; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.export-actions .export-primary { background: #365e4d; color: white; border-color: #365e4d; }
+.export-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.export-action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.export-dialog [hidden] { display: none !important; }
+@media (max-width: 520px) {
+  .export-dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 18px 18px 0 0; }
+  .export-actions { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+}

@@ -25,7 +25,11 @@ js/
     tags.js              # Sheet-specific tag management
     records.js           # Expense/income forms and CRUD
     filters.js           # Search, filter, sort and summary calculations
-    csv.js               # CSV file import/export workflow
+    csv.js               # CSV file import workflow
+    export.js            # Export modal, file generation and sharing
+  export/
+    render.js            # Canvas summary and paginated statement layout
+    pdf.js               # A4 image PDF serialization
   views/
     index.js             # View switching and active view dispatch
     list.js              # Grouped expense list and reusable record rows
@@ -150,3 +154,33 @@ updates only `updatedAt`. Existing records use their available `updatedAt`
 when creation time is absent, and freeze that value on first edit. Records
 without a usable timestamp remain sortable after known times on the same
 date, using document IDs for deterministic ties. No bulk migration is needed.
+
+## Export reports (Phase 1)
+
+Open **Export** from the sheet toolbar. Choose Visual Summary (PNG), Statement
+(PDF), or Raw CSV. The default uses the current Table date, search, type and tag
+filters, including records not yet rendered by pagination. Presets can replace
+the date range; selecting another range clears Table search/type restrictions.
+The export preview is a snapshot; reopen if the sheet changes during generation.
+
+- **Statement:** inclusive start/end dates, earliest-first ledger, full-sheet
+  opening balance before the start, period income/spend, and reconciled closing
+  balance. Statements intentionally ignore search/type/tag filters, so their
+  balances are not misleading. PDF pages have repeated table headers and page
+  numbering. Unicode is rendered by Canvas and embedded as high-resolution
+  images; PDF text is not selectable/searchable.
+- **Visual Summary:** 420px logical width, 3× PNG, totals, spending donut
+  and sorted tag breakdown. Multi-tag expenses split equally (remainder paise
+  distributed deterministically); unlabeled expenses count as Untagged.
+- **CSV:** signed numeric Amount, INR Currency column, ISO dates, quoted text,
+  multiline notes and spreadsheet-formula protection. Legacy imports remain supported.
+
+Generate first, then Download or Share (native file sharing when available;
+otherwise download). A successful share or explicit confirmation of a saved
+statement updates the latest covered end date on this device for the current
+account/sheet. Cached statements and future end dates do not advance it.
+Since last export starts the following calendar day, avoiding duplicated rows.
+No Firestore schema changes, external export libraries, or QR functionality.
+
+Export logic lives in `js/features/export.js`, data/CSV helpers in
+`js/utils/export-*.js`, and Canvas/PDF rendering in `js/export/`.

@@ -187,9 +187,9 @@
             </label>
 
             <button
-              data-click="exportCSV"
+              data-click="openExportModal"
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-notion-hover text-notion-text text-xs font-medium border border-notion-border transition"
-              title="Export active sheet as CSV"
+              title="Export filtered report or statement"
             >
               <svg class="w-3.5 h-3.5 text-notion-muted" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
               <span>Export</span>
@@ -555,6 +555,52 @@
   <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-full bg-[#37352f] text-white text-sm font-medium shadow-lg animate-fade-in-up pointer-events-none">
     Saved
   </div>
+
+  <dialog id="exportModal" class="export-dialog" aria-labelledby="exportTitle">
+    <div class="export-heading">
+      <div><h2 id="exportTitle">Export report</h2><p id="exportSheet"></p></div>
+      <button type="button" data-click="closeExportModal" aria-label="Close export" class="export-close">×</button>
+    </div>
+    <div class="export-body">
+      <label for="exportMode">Report type</label>
+      <select id="exportMode" data-change="setExportMode">
+        <option value="summary">Visual Summary · PNG</option>
+        <option value="statement">Statement · PDF</option>
+        <option value="csv">Raw CSV</option>
+      </select>
+      <label for="exportPreset">Date range</label>
+      <select id="exportPreset" data-change="setExportPreset">
+        <option value="current">Current Table filters</option>
+        <option id="exportSince" value="since">Since last export</option>
+        <option value="month">This Month</option>
+        <option value="last-month">Last Month</option>
+        <option value="custom">Custom Range</option>
+      </select>
+      <div class="export-dates">
+        <label>From<input id="exportFrom" type="date" data-change="setExportDate"></label>
+        <label>To<input id="exportTo" type="date" data-change="setExportDate"></label>
+      </div>
+      <p id="exportHint" class="export-muted"></p>
+      <p id="exportCacheWarning" class="export-warning" hidden>Using cached records. Reconnect for a complete statement; the last-export date will not advance from cached data.</p>
+      <div id="exportTagSection">
+        <label>Tags (optional)</label>
+        <div id="exportTags" class="export-tags"></div>
+      </div>
+      <div class="export-preview">
+        <p id="exportCount" aria-live="polite"></p>
+        <div id="exportPreview" class="export-totals"></div>
+      </div>
+    </div>
+    <div class="export-actions">
+      <button type="button" data-click="generateExport" id="exportGenerate" class="export-primary">Generate report</button>
+      <div class="export-action-row">
+        <button type="button" data-click="downloadExport" id="exportDownload" disabled>Download</button>
+        <button type="button" data-click="shareExport" id="exportShare" disabled>Share</button>
+      </div>
+      <button type="button" data-click="confirmExportSaved" id="exportConfirmSaved" hidden>I saved the statement · remember end date</button>
+      <p id="exportStatus" class="export-muted" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
 
   <script type="module" src="./js/main.js"></script>
 </body>

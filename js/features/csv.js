@@ -3,8 +3,7 @@ import { addDoc, userCol } from '../services/firebase.js';
 import { mutateSheetTags } from '../services/sheet-tags.js';
 import { addTags, recordTags, tagKey } from '../utils/tags.js';
 import { showToast } from '../ui/feedback.js';
-import { todayISO } from '../utils/format.js';
-import { parseExpenseCSV, quoteCSVField } from '../utils/csv.js';
+import { parseExpenseCSV } from '../utils/csv.js';
 import { recordWriteTimestamps } from '../utils/record-order.js';
 
 async function handleCSVImport(event) {
@@ -38,25 +37,4 @@ async function handleCSVImport(event) {
   }
 }
 
-function exportCSV() {
-  const sheet = state.sheets.find(s => s.id === state.activeSheetId);
-  const sheetName = (sheet ? sheet.name : 'Expenses').replace(/[^a-z0-9]+/gi, '_');
-  const header = 'Name,Amount,Tags,Date,Type,Notes';
-  const rows = state.filteredRecords.map(r => {
-    const dmy = r.date.split('-').reverse().join('/');
-    const amt = `${r.amount < 0 ? '-' : ''}₹${Math.abs(r.amount).toFixed(2)}`;
-    return [r.name, amt, recordTags(r).join(', '), dmy, r.tag, r.notes || ''].map(quoteCSVField).join(',');
-  });
-  const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${sheetName}_${todayISO()}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast('CSV exported');
-}
-
-export { handleCSVImport, exportCSV };
+export { handleCSVImport };
