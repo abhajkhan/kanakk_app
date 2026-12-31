@@ -9,7 +9,8 @@ and PWA installation.
 ```text
 index.html               # Static page markup, dialogs and data-action bindings
 css/
-  styles.css             # App-wide styles and animation
+  styles.css             # App-wide layouts and branding
+  motion.css             # Interaction transitions and reduced-motion rules
 js/
   main.js                # Application entry point and event routing
   tailwind-config.js     # Tailwind CDN theme configuration
@@ -38,6 +39,7 @@ js/
   ui/
     feedback.js          # Toasts and confirmation dialog
     more-menu.js         # Responsive More dialog and CSV picker
+    motion.js            # Explicit view/sheet navigation fade
     tag-style.js         # Sheet-specific tag palette lookup
   utils/
     format.js            # Currency, dates and safe HTML display values
@@ -202,3 +204,19 @@ The More dialog also closes when the authenticated session changes.
 The narrowest mobile screens show an icon-only Export action with an accessible
 label. Bottom navigation and the filtered-total bar respect bottom safe areas.
 QR code generation remains deferred.
+
+## Brand identity and interaction polish (Phase 3)
+
+The header reuses the PWA/report logo and `kanakk.` wordmark; the active sheet
+name and emoji remain visible below it, with a full-size labeled native sheet
+selector. The header remains single-row. The login and auth loading screens
+reuse the same logo, with breathing income/expense-colored bars during auth.
+The loading overlay is dismissed by the existing auth callback, not a delay.
+
+Motion styles are separated into `css/motion.css`: More and Export dialogs,
+other modal panels, toast notifications, tab and button states. Browsers with
+discrete display/top-layer transitions animate dismissal; older browsers get
+entry-only motion. Explicit view and sheet changes fade the active view only,
+not pagination or snapshot updates. Rapid switches cancel previous fades.
+System reduced-motion settings disable interaction and loading animations.
+No new runtime dependencies, database or export calculation changes.

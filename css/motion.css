@@ -1,0 +1,91 @@
+/* Interaction motion: opt-in navigation, native dialogs and reduced motion. */
+:root {
+  --kanakk-motion-fast: 140ms;
+  --kanakk-motion: 210ms;
+  --kanakk-ease: cubic-bezier(.2,.65,.3,1);
+}
+.loading-brand-bars i { animation: kanakk-bar-breathe 1.4s ease-in-out infinite; }
+.loading-brand-bars i + i { animation-delay: 160ms; }
+@keyframes kanakk-bar-breathe { 0%,100% { opacity: .55; transform: scaleX(.82); } 50% { opacity: 1; transform: scaleX(1); } }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fadeInUp 0.16s ease-out forwards; }
+
+/* Stable tab sizes and restrained tactile feedback, without layout shifts. */
+.view-tab {
+  border: 1px solid transparent; color: #6f6e69;
+  transition: background-color var(--kanakk-motion-fast), color var(--kanakk-motion-fast), border-color var(--kanakk-motion-fast), box-shadow var(--kanakk-motion-fast);
+}
+.view-tab[aria-current="page"] { background: white; color: #37352f; border-color: #e7e6e2; box-shadow: 0 1px 2px #0001; }
+.app-nav-item { transition: color var(--kanakk-motion-fast), background-color var(--kanakk-motion-fast); }
+.app-nav-item > svg, .app-nav-add-icon { transition: transform var(--kanakk-motion-fast) var(--kanakk-ease); }
+.app-nav-item[aria-current="page"] > svg { transform: translateY(-1px); }
+.app-header-button, .app-more-option, .app-more-close, .export-actions button, .export-close, .export-chip {
+  transition: background-color var(--kanakk-motion-fast), color var(--kanakk-motion-fast), transform var(--kanakk-motion-fast) var(--kanakk-ease);
+}
+.app-header-button:active:not(:disabled), .app-more-option:active:not(:disabled), .export-actions button:active:not(:disabled), .export-chip:active:not(:disabled) { transform: scale(.97); }
+.app-nav-item:active > svg, .app-nav-item:active .app-nav-add-icon { transform: scale(.92); }
+
+/* Native dialogs retain their immediate JS close semantics (including file
+   picker/share activation). Modern browsers can animate display/top-layer exit;
+   older browsers get entry motion only. */
+.app-more-menu { --dialog-offset: 22px; }
+.export-dialog { --dialog-offset: 10px; }
+@media (max-width: 520px) { .export-dialog { --dialog-offset: 22px; } }
+@media (min-width: 640px) { .app-more-menu { --dialog-offset: -8px; } }
+
+.motion-overlay { opacity: 1; }
+.motion-overlay.hidden { display: none; opacity: 0; pointer-events: none; }
+.motion-panel { transform: translateY(0); }
+.motion-overlay.hidden .motion-panel { transform: translateY(18px); }
+.motion-toast { opacity: 1; transform: translate(-50%,0); max-width: calc(100% - 24px); text-align: center; }
+.motion-toast.hidden { display: none; opacity: 0; transform: translate(-50%,-8px); }
+
+@supports (transition-behavior: allow-discrete) {
+  .app-more-menu, .export-dialog {
+    opacity: 0; transform: translateY(var(--dialog-offset));
+    transition: opacity var(--kanakk-motion) var(--kanakk-ease), transform var(--kanakk-motion) var(--kanakk-ease),
+      display var(--kanakk-motion) allow-discrete, overlay var(--kanakk-motion) allow-discrete;
+  }
+  .app-more-menu[open], .export-dialog[open] { opacity: 1; transform: translateY(0); }
+  .app-more-menu:not([open]), .export-dialog:not([open]) { pointer-events: none; }
+  .app-more-menu::backdrop, .export-dialog::backdrop {
+    opacity: 0; transition: opacity var(--kanakk-motion) var(--kanakk-ease),
+      display var(--kanakk-motion) allow-discrete, overlay var(--kanakk-motion) allow-discrete;
+  }
+  .app-more-menu[open]::backdrop, .export-dialog[open]::backdrop { opacity: 1; }
+  .app-more-menu:not([open])::backdrop, .export-dialog:not([open])::backdrop { pointer-events: none; }
+  .motion-overlay, .motion-toast, .auth-loading {
+    transition: opacity var(--kanakk-motion) var(--kanakk-ease), display var(--kanakk-motion) allow-discrete;
+  }
+  .motion-panel, .motion-toast { transition: opacity var(--kanakk-motion) var(--kanakk-ease), transform var(--kanakk-motion) var(--kanakk-ease), display var(--kanakk-motion) allow-discrete; }
+  @starting-style {
+    .app-more-menu[open], .export-dialog[open] { opacity: 0; transform: translateY(var(--dialog-offset)); }
+    .app-more-menu[open]::backdrop, .export-dialog[open]::backdrop { opacity: 0; }
+    .motion-overlay:not(.hidden), .motion-toast:not(.hidden) { opacity: 0; }
+    .motion-overlay:not(.hidden) .motion-panel { transform: translateY(18px); }
+    .motion-toast:not(.hidden) { transform: translate(-50%,-8px); }
+  }
+}
+@supports not (transition-behavior: allow-discrete) {
+  .app-more-menu[open], .export-dialog[open] { animation: kanakk-dialog-in var(--kanakk-motion) var(--kanakk-ease); }
+  .app-more-menu[open]::backdrop, .export-dialog[open]::backdrop,
+  .motion-overlay:not(.hidden) { animation: kanakk-fade-in var(--kanakk-motion) var(--kanakk-ease); }
+  .motion-overlay:not(.hidden) .motion-panel { animation: kanakk-panel-in var(--kanakk-motion) var(--kanakk-ease); }
+  .motion-toast:not(.hidden) { animation: kanakk-toast-in var(--kanakk-motion) var(--kanakk-ease); }
+}
+@keyframes kanakk-dialog-in { from { opacity: 0; transform: translateY(var(--dialog-offset)); } to { opacity: 1; transform: translateY(0); } }
+@keyframes kanakk-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kanakk-panel-in { from { transform: translateY(18px); } to { transform: translateY(0); } }
+@keyframes kanakk-toast-in { from { opacity: 0; transform: translate(-50%,-8px); } to { opacity: 1; transform: translate(-50%,0); } }
+
+/* CSS and JavaScript both respect the OS accessibility preference. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0ms !important; scroll-behavior: auto !important; }
+  .app-header-button:active, .app-more-option:active, .export-actions button:active, .export-chip:active,
+  .app-nav-item:active > svg, .app-nav-item:active .app-nav-add-icon { transform: none; }
+  .loading-brand-bars i { animation: none; opacity: 1; transform: none; }
+}

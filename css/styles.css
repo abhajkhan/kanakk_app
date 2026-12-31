@@ -12,11 +12,6 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in-up { animation: fadeInUp 0.16s ease-out forwards; }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 
 /* Appending records must not anchor scrolling to the pagination sentinel. */
@@ -65,16 +60,7 @@ body {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 56px; padding-top: 5px; padding-bottom: 5px;
 }
-.app-sheet-control { display: flex; align-items: center; min-width: 0; flex: 1; gap: 6px; }
-.app-sheet-emoji {
-  display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px;
-  border: 1px solid #e7e6e2; border-radius: 8px; background: #f7f7f5; font-size: 17px;
-}
-.app-sheet-select {
-  width: 100%; max-width: 280px; min-width: 0; height: 44px; padding: 0 4px 0 2px;
-  border: 0; background: transparent; color: #37352f; font: inherit; font-weight: 600;
-  font-size: 14px; text-overflow: ellipsis; cursor: pointer; border-radius: 7px;
-}
+.app-sheet-control { display: flex; align-items: center; min-width: 0; flex: 1; gap: 8px; }
 .app-header-actions { display: flex; align-items: center; flex-shrink: 0; gap: 4px; }
 .app-header-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -140,7 +126,6 @@ body {
 
 @media (min-width: 640px) {
   .app-header-inner { min-height: 60px; }
-  .app-sheet-select { font-size: 16px; }
   .app-header-actions { gap: 8px; }
   .app-add-desktop { display: inline-flex; padding: 0 14px; font-size: 13px; }
   .app-export-button { padding: 0 12px; font-size: 13px; }
@@ -160,3 +145,45 @@ body {
   .app-export-button { padding: 0 6px; }
   .app-export-button span { display: none; }
 }
+
+/* Phase 3 — brand identity and lightweight interaction motion. */
+:root {
+  --kanakk-brand-dark: #171717;
+}
+
+/* Use the same original asset as the PWA and export reports. The visible sheet
+   label sits under the wordmark, with the full-size native select above it. */
+.app-brand-logo { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 9px; object-fit: cover; }
+.app-sheet-picker {
+  position: relative; min-width: 0; max-width: 340px; min-height: 44px;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  padding: 2px 4px; border-radius: 8px; flex: 1;
+}
+.app-sheet-picker:focus-within { outline: 2px solid #47785f; outline-offset: -2px; }
+.app-brand-wordmark { color: #252420; font-size: 16px; font-weight: 750; letter-spacing: -.5px; line-height: 1.05; }
+.app-sheet-label { display: flex; align-items: center; gap: 4px; min-width: 0; color: #64635e; font-size: 12px; font-weight: 500; line-height: 1.25; }
+#activeSheetEmoji { flex: 0 0 auto; }
+#activeSheetEmoji:empty { display: none; }
+#activeSheetName { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-sheet-label svg { width: 12px; height: 12px; flex: 0 0 12px; }
+.app-sheet-picker .app-sheet-select {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-width: 0;
+  margin: 0; padding: 0; border: 0; font: inherit; cursor: pointer; opacity: 0;
+}
+@media (min-width: 640px) {
+  .app-brand-logo { width: 40px; height: 40px; flex-basis: 40px; }
+  .app-brand-wordmark { font-size: 18px; }
+  .app-sheet-label { font-size: 13px; }
+}
+
+/* Brand splash, with animated bars aligned to the original PNG mark.
+   It is dismissed by the existing auth callback, never a timer. */
+.auth-loading { background: var(--kanakk-brand-dark); color: #f4f3ef; gap: 8px; opacity: 1; }
+.auth-loading.hidden { display: none; opacity: 0; pointer-events: none; }
+.loading-brand-mark { position: relative; width: 112px; height: 112px; }
+.loading-brand-mark img { display: block; width: 112px; height: 112px; clip-path: inset(0 0 23% 0); }
+.loading-brand-bars { position: absolute; top: 77.1%; left: 35.4%; width: 29.2%; height: 3.1%; display: flex; gap: 5.5%; }
+.loading-brand-bars i { flex: 1; border-radius: 99px; background: #00b98e; }
+.loading-brand-bars i + i { background: #ed2454; }
+.loading-brand-name { font-weight: 750; font-size: 28px; letter-spacing: -1.2px; line-height: 1.2; }
+.loading-brand-status { color: #b4b2ae; font-size: 12px; text-align: center; margin-top: 8px; }
