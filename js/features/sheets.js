@@ -33,16 +33,15 @@ function renderSheetSwitcher() {
   const sel = document.getElementById('sheetSwitcher');
   sel.innerHTML = state.sheets.map(s => {
     const icon = s.emoji || '✍️';
-    return `<option value="${s.id}" ${s.id === state.activeSheetId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`;
+    return `<option value="${s.id}" ${s.id === state.activeSheetId ? 'selected' : ''}>${escapeHtml(icon + " " + s.name)}</option>`;
   }).join('');
 
   const activeSheet = state.sheets.find(s => s.id === state.activeSheetId);
   const activeEmoji = activeSheet?.emoji || '✍️';
 
-  const headerIcon = document.getElementById('activeSheetEmoji');
-  if (headerIcon) headerIcon.textContent = activeSheet ? activeEmoji : '';
   const headerName = document.getElementById('activeSheetName');
   if (headerName) headerName.textContent = activeSheet?.name || 'Select sheet';
+  sel.title = activeSheet ? 'Switch sheet: ' + activeSheet.name : 'Switch expense sheet';
 
   document.getElementById('chartSheetSubtitle').textContent = activeSheet
     ? `Sheet: ${activeEmoji} ${activeSheet.name}`

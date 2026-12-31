@@ -207,9 +207,12 @@ QR code generation remains deferred.
 
 ## Brand identity and interaction polish (Phase 3)
 
-The header reuses the PWA/report logo and `kanakk.` wordmark; the active sheet
-name and emoji remain visible below it, with a full-size labeled native sheet
-selector. The header remains single-row. The login and auth loading screens
+The active sheet name is the primary heading in the compact header. The
+original PWA/report logo is the only header brand cue; the `kanakk.` wordmark
+remains on the loading/login screens and exports. The sheet selector retains
+sheet emojis in its native options, provides a full-size tap target, and can
+show up to two lines of a long sheet name. Export is icon-only below 400px
+with an accessible label to prioritize sheet-name visibility. The login and auth loading screens
 reuse the same logo, with breathing income/expense-colored bars during auth.
 The loading overlay is dismissed by the existing auth callback, not a delay.
 

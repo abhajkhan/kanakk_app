@@ -13,8 +13,12 @@ test('branding uses original asset on header, login and auth loader; sheet remai
   assert.match(splash,/kanakk\./);
   assert.doesNotMatch(splash,/✍|animate-pulse/);
   assert.match(header,/src="\.\/icon-192\.png"/);
-  assert.match(header,/kanakk\./);
-  assert.match(header,/id="activeSheetName"/);
+  assert.doesNotMatch(header,/app-brand-wordmark/);
+  assert.match(header,/<h1 id="activeSheetName">/);
+  assert.match(css,/#activeSheetName\s*\{[^}]*font-size:\s*16px;\s*font-weight:\s*700/);
+  assert.match(css,/-webkit-line-clamp:\s*2/);
+  assert.doesNotMatch(css,/app-brand-wordmark/);
+  assert.match(css,/@media \(max-width: 399px\) \{[\s\S]*?\.app-export-button span \{ display: none; \}/);
   assert.match(header,/id="sheetSwitcher"[^>]*data-change="switchSheet"[^>]*aria-label="Switch expense sheet"/);
   assert.match(css,/\.app-sheet-picker\s*\{[^}]*min-height:\s*44px/);
   assert.match(read('js/features/sheets.js'),/headerName\.textContent = activeSheet\?\.name/);

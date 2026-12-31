@@ -29,7 +29,7 @@ test('More has one management action per item and preserves account and CSV hook
   for (const action of ['openSheetsModal','openTagsModal','chooseImportCSV','signOutUser']) {
     assert.equal((menu.match(new RegExp('data-click="' + action + '"','g')) || []).length, 1);
   }
-  for (const id of ['userName','userEmail','userAvatar','userAvatarFallback','sheetSwitcher','activeSheetEmoji','csvImportInput']) {
+  for (const id of ['userName','userEmail','userAvatar','userAvatarFallback','sheetSwitcher','activeSheetName','csvImportInput']) {
     assert.equal((html.match(new RegExp('id="' + id + '"','g')) || []).length,1);
   }
   assert.match(html, /id="csvImportInput"[^>]*data-change="handleCSVImport"/);

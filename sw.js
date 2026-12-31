@@ -1,5 +1,5 @@
 // Increment the cache version whenever deployable frontend assets change.
-const CACHE_NAME = 'kanakk-v10';
+const CACHE_NAME = 'kanakk-v11';
 const ASSETS = [
   './',
   './index.html',

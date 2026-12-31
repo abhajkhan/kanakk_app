@@ -141,7 +141,7 @@ body {
   .app-more-panel { padding: 8px 12px 12px; }
   .app-more-grabber { display: none; }
 }
-@media (max-width: 359px) {
+@media (max-width: 399px) {
   .app-export-button { padding: 0 6px; }
   .app-export-button span { display: none; }
 }
@@ -151,29 +151,29 @@ body {
   --kanakk-brand-dark: #171717;
 }
 
-/* Use the same original asset as the PWA and export reports. The visible sheet
-   label sits under the wordmark, with the full-size native select above it. */
-.app-brand-logo { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 9px; object-fit: cover; }
+/* The active sheet is the primary heading. The original logo is a quiet brand
+   cue, while the full-size native select overlays the visible sheet label. */
+.app-brand-logo { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; object-fit: cover; }
 .app-sheet-picker {
-  position: relative; min-width: 0; max-width: 340px; min-height: 44px;
-  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  position: relative; min-width: 0; max-width: 440px; min-height: 44px;
+  display: flex; align-items: center;
   padding: 2px 4px; border-radius: 8px; flex: 1;
 }
 .app-sheet-picker:focus-within { outline: 2px solid #47785f; outline-offset: -2px; }
-.app-brand-wordmark { color: #252420; font-size: 16px; font-weight: 750; letter-spacing: -.5px; line-height: 1.05; }
-.app-sheet-label { display: flex; align-items: center; gap: 4px; min-width: 0; color: #64635e; font-size: 12px; font-weight: 500; line-height: 1.25; }
-#activeSheetEmoji { flex: 0 0 auto; }
-#activeSheetEmoji:empty { display: none; }
-#activeSheetName { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-sheet-label svg { width: 12px; height: 12px; flex: 0 0 12px; }
+.app-sheet-label { display: flex; align-items: center; gap: 5px; min-width: 0; color: #37352f; }
+#activeSheetName {
+  margin: 0; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.2;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; letter-spacing: -.15px;
+}
+.app-sheet-label svg { width: 15px; height: 15px; flex: 0 0 15px; color: #6f6e69; }
 .app-sheet-picker .app-sheet-select {
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-width: 0;
   margin: 0; padding: 0; border: 0; font: inherit; cursor: pointer; opacity: 0;
 }
 @media (min-width: 640px) {
-  .app-brand-logo { width: 40px; height: 40px; flex-basis: 40px; }
-  .app-brand-wordmark { font-size: 18px; }
-  .app-sheet-label { font-size: 13px; }
+  .app-brand-logo { width: 36px; height: 36px; flex-basis: 36px; }
+  #activeSheetName { font-size: 18px; }
 }
 
 /* Brand splash, with animated bars aligned to the original PNG mark.
