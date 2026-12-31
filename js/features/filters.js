@@ -7,6 +7,7 @@ import { renderActiveView } from '../views/index.js';
 
 import { dateRange, matchesDate } from '../utils/date-filter.js';
 import { resetListPagination } from '../views/list.js';
+import { summarizeRecords } from '../utils/record-totals.js';
 
 let lastFilterKey = null;
 
@@ -114,12 +115,7 @@ function applyFilters() {
 }
 
 function updateSummaries() {
-  let income = 0, expense = 0;
-  state.filteredRecords.forEach(r => {
-    if (r.tag === 'Income' || r.amount > 0) income += Math.abs(r.amount);
-    else expense += Math.abs(r.amount);
-  });
-  const net = income - expense;
+  const { income, expense, net } = summarizeRecords(state.filteredRecords);
 
   document.getElementById('summaryIncome').textContent = formatINR(income);
   document.getElementById('summaryExpense').textContent = formatINR(expense);

@@ -1,6 +1,7 @@
 import { state } from '../state.js';
-import { todayISO, formatDateDisplay } from '../utils/format.js';
+import { todayISO, formatDateDisplay, formatINR } from '../utils/format.js';
 import { renderRecordRow } from './list.js';
+import { summarizeRecords } from '../utils/record-totals.js';
 
 let calendarYear = new Date().getFullYear();
 let calendarMonth = new Date().getMonth();
@@ -29,11 +30,11 @@ function renderCalendar() {
   document.getElementById('calendarMonthTitle').textContent =
     new Date(calendarYear, calendarMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-  const dailyExp = new Map(), dailyInc = new Map();
-  state.filteredRecords.forEach(r => {
-    if (r.amount < 0) dailyExp.set(r.date, (dailyExp.get(r.date) || 0) + Math.abs(r.amount));
-    else dailyInc.set(r.date, (dailyInc.get(r.date) || 0) + r.amount);
-  });
+  const recordsByDate = new Map();
+  for (const record of state.filteredRecords) {
+    if (!recordsByDate.has(record.date)) recordsByDate.set(record.date, []);
+    recordsByDate.get(record.date).push(record);
+  }
 
   const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
   const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
@@ -43,8 +44,7 @@ function renderCalendar() {
   for (let i = 0; i < firstDay; i++) html += `<div class="h-14 sm:h-20 rounded-lg bg-notion-sidebar/40"></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const exp = dailyExp.get(iso) || 0;
-    const inc = dailyInc.get(iso) || 0;
+    const { expense: exp, income: inc } = summarizeRecords(recordsByDate.get(iso) || []);
     const isToday = iso === today;
     const isSelected = iso === state.selectedCalendarDate;
 
@@ -60,7 +60,9 @@ function renderCalendar() {
   }
   document.getElementById('calendarGrid').innerHTML = html;
 
-  const dayItems = state.filteredRecords.filter(r => r.date === state.selectedCalendarDate);
+  const dayItems = recordsByDate.get(state.selectedCalendarDate) || [];
+  const { expense } = summarizeRecords(dayItems);
+  document.getElementById('calendarDayExpense').textContent = formatINR(expense);
   document.getElementById('calendarDayTitle').textContent = `${formatDateDisplay(state.selectedCalendarDate)} (${dayItems.length})`;
   document.getElementById('calendarDayEntries').innerHTML = dayItems.length === 0
     ? `<p class="text-xs text-notion-muted py-4 text-center">No entries on this day.</p>`

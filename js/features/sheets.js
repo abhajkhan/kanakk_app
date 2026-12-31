@@ -8,6 +8,7 @@ import { closeTagsModal, renderManageTagsList } from './tags.js';
 import { closeRecordModal, renderFormTagPills } from './records.js';
 import { getFilterTags } from '../services/sheet-tags.js';
 import { recordTags, tagKey } from '../utils/tags.js';
+import { rememberLastSheet } from '../utils/sheet-preference.js';
 
 let renameTargetSheetId = null;
 
@@ -57,19 +58,20 @@ function refreshActiveSheet() {
   applyFilters();
 }
 
-function selectActiveSheet(sheetId) {
+function selectActiveSheet(sheetId, { remember = false } = {}) {
   if (state.activeSheetId !== sheetId) {
     state.activeSheetId = sheetId;
     state.activeTagFilters.clear();
     closeTagsModal();
     closeRecordModal();
   }
+  if (remember) rememberLastSheet(state.currentUser?.uid, sheetId);
   refreshActiveSheet();
 }
 
 function switchSheet(sheetId) {
   if (!state.sheets.some(sheet => sheet.id === sheetId)) return;
-  selectActiveSheet(sheetId);
+  selectActiveSheet(sheetId, { remember: true });
   const s = state.sheets.find(x => x.id === sheetId);
   if (s) showToast(`Switched to "${s.emoji || '✍️'} ${s.name}"`);
 }
@@ -126,8 +128,10 @@ async function createSheet(e) {
   const emoji = (emojiInput?.value || '✍️').trim() || '✍️';
   if (!name) return;
 
+  const uid = state.currentUser.uid;
   const ref = await addDoc(userCol('sheets'), { name, emoji, tags: [], createdAt: Date.now() });
-  selectActiveSheet(ref.id);
+  if (state.currentUser?.uid !== uid) return;
+  selectActiveSheet(ref.id, { remember: true });
   input.value = '';
   if (emojiInput) emojiInput.value = '✍️';
   showToast(`Created "${emoji} ${name}"`);

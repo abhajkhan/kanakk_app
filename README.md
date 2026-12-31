@@ -129,3 +129,13 @@ without duplicate headers. Changing filters, sort or sheet resets the page.
 All matching records still participate in totals, chart, calendar, and CSV export.
 Pagination is client-side rendering, not a Firestore cursor: the existing full
 snapshot subscription is retained for offline use and complete aggregates.
+
+## Calendar daily totals and last-used sheet
+
+Selecting a calendar date shows only daily expenses above the day's records,
+using the same filtered records as the daily list. Empty days show ₹0.00.
+The app remembers the last selected or created sheet using account-scoped
+localStorage, restoring it after reload or reopening on the same browser/PWA.
+If the sheet no longer exists, the app selects an available sheet. An incomplete
+offline snapshot does not overwrite the saved preference. This preference is
+device/browser-local; it does not require changes to Firestore or sync between devices.
