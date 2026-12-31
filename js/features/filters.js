@@ -8,6 +8,7 @@ import { renderActiveView } from '../views/index.js';
 import { dateRange, matchesDate } from '../utils/date-filter.js';
 import { resetListPagination } from '../views/list.js';
 import { summarizeRecords } from '../utils/record-totals.js';
+import { compareRecords } from '../utils/record-order.js';
 
 let lastFilterKey = null;
 
@@ -102,13 +103,7 @@ function applyFilters() {
     return true;
   });
 
-  state.filteredRecords.sort((a, b) => {
-    if (sort === 'date-desc') return (b.date || '').localeCompare(a.date || '');
-    if (sort === 'date-asc') return (a.date || '').localeCompare(b.date || '');
-    if (sort === 'amount-desc') return Math.abs(b.amount) - Math.abs(a.amount);
-    if (sort === 'amount-asc') return Math.abs(a.amount) - Math.abs(b.amount);
-    return 0;
-  });
+  state.filteredRecords.sort((a, b) => compareRecords(a, b, sort));
 
   updateSummaries();
   renderActiveView();
