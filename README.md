@@ -9,7 +9,8 @@ and PWA installation.
 ```text
 index.html               # Static page markup, dialogs and data-action bindings
 css/
-  styles.css             # App-wide styles and animation
+  styles.css             # App-wide layouts and branding
+  motion.css             # Interaction transitions and reduced-motion rules
 js/
   main.js                # Application entry point and event routing
   tailwind-config.js     # Tailwind CDN theme configuration
@@ -38,6 +39,7 @@ js/
   ui/
     feedback.js          # Toasts and confirmation dialog
     more-menu.js         # Responsive More dialog and CSV picker
+    motion.js            # Explicit view/sheet navigation fade
     tag-style.js         # Sheet-specific tag palette lookup
   utils/
     format.js            # Currency, dates and safe HTML display values
@@ -202,3 +204,39 @@ The More dialog also closes when the authenticated session changes.
 The narrowest mobile screens show an icon-only Export action with an accessible
 label. Bottom navigation and the filtered-total bar respect bottom safe areas.
 QR code generation remains deferred.
+
+## Brand identity and interaction polish (Phase 3)
+
+The active sheet name is the primary heading in the compact header. The
+original PWA/report logo is the only header brand cue; the `kanakk.` wordmark
+remains on the loading/login screens and exports. The sheet selector retains
+sheet emojis in its native options, provides a full-size tap target, and can
+show up to two lines of a long sheet name. Export is icon-only below 400px
+with an accessible label to prioritize sheet-name visibility. The login and auth loading screens
+reuse the same logo, with breathing income/expense-colored bars during auth.
+The loading overlay is dismissed by the existing auth callback, not a delay.
+
+Motion styles are separated into `css/motion.css`: More and Export dialogs,
+other modal panels, toast notifications, tab and button states. Browsers with
+discrete display/top-layer transitions animate dismissal; older browsers get
+entry-only motion. Explicit view and sheet changes fade the active view only,
+not pagination or snapshot updates. Rapid switches cancel previous fades.
+System reduced-motion settings disable interaction and loading animations.
+No new runtime dependencies, database or export calculation changes.
+
+### Cloud sync status
+
+The header logo carries a small status indicator; open More for its full
+description. It uses the existing sheets and expenses Firestore snapshots
+(with metadata events), plus a non-blocking SDK pending-write confirmation.
+Synced requires both collections to report server-current, no pending local
+writes, and the SDK queue to be acknowledged. Cached, syncing, offline,
+offline with pending changes, checking, and unconfirmed/error are distinct
+states. Device connectivity is a hint, not proof of backend connectivity.
+On reconnect, fresh metadata is required before showing Synced again.
+
+The indicator is informational. It does not initiate reads, modify/retry any
+writes, block navigation, change persistence settings, or affect export guards.
+The local cache is not guaranteed to be persisted to disk (the existing
+Firestore persistence setup is unchanged). Read-only legacy categories are
+not part of the sheets/expenses sync status.

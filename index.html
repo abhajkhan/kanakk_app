@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#F7F5F0" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <title>Kanakk App</title>
+  <title>kanakk.</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,23 +22,26 @@
   <script src="./js/tailwind-config.js"></script>
 
   <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/motion.css" />
 </head>
 <body class="min-h-screen bg-white text-notion-text antialiased selection:bg-blue-100">
 
   <!-- AUTH LOADING SCREEN -->
-  <div id="authLoadingScreen" class="fixed inset-0 z-[120] bg-white flex flex-col items-center justify-center gap-3">
-    <div class="w-12 h-12 rounded-2xl bg-notion-hover border border-notion-border flex items-center justify-center text-2xl animate-pulse">✍️</div>
-    <p class="text-sm font-medium text-notion-muted">Loading your private workspace...</p>
+  <div id="authLoadingScreen" class="auth-loading fixed inset-0 z-[120] flex flex-col items-center justify-center" role="status" aria-live="polite">
+    <div class="loading-brand-mark" aria-hidden="true">
+      <img src="./icon-192.png" alt="" width="112" height="112" />
+      <span class="loading-brand-bars"><i></i><i></i></span>
+    </div>
+    <span class="loading-brand-name">kanakk.</span>
+    <p class="loading-brand-status">Loading your private workspace…</p>
   </div>
 
   <!-- AUTH / LOGIN SCREEN -->
   <div id="authScreen" class="hidden min-h-screen bg-[#f7f7f5] flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-2xl border border-notion-border modal-shadow p-6 sm:p-8 animate-fade-in-up">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-12 h-12 rounded-2xl bg-notion-hover border border-notion-border flex items-center justify-center text-2xl mb-3">
-          💳
-        </div>
-        <h1 class="text-2xl font-bold tracking-tight text-notion-text">Kanakk App</h1>
+        <img src="./icon-192.png" width="52" height="52" alt="" class="rounded-xl mb-3" />
+        <h1 class="text-2xl font-bold tracking-tight text-notion-text">kanakk.</h1>
         <p class="text-sm text-notion-muted mt-1">
           Fast, private, cloud-synced finances across phone &amp; laptop.
         </p>
@@ -100,10 +103,22 @@
     <header class="app-header sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-notion-border">
       <div class="app-header-inner max-w-6xl mx-auto px-3 sm:px-6 lg:px-8">
         <div class="app-sheet-control">
-          <div id="activeSheetEmoji" class="app-sheet-emoji" aria-hidden="true">✍️</div>
-          <select id="sheetSwitcher" data-change="switchSheet" class="app-sheet-select" aria-label="Switch expense sheet" title="Switch expense sheet">
-            <!-- Populated dynamically -->
-          </select>
+          <div class="app-brand-with-sync">
+            <img src="./icon-192.png" alt="Kanakk" class="app-brand-logo" width="32" height="32" />
+            <span id="syncIndicator" data-status="checking" title="Checking sync" class="app-sync-indicator">
+              <span id="syncSymbol" aria-hidden="true">…</span>
+              <span id="syncAnnouncement" class="sync-sr-only" role="status" aria-live="polite" aria-atomic="true">Checking sync</span>
+            </span>
+          </div>
+          <div class="app-sheet-picker">
+            <div class="app-sheet-label">
+              <h1 id="activeSheetName">Select sheet</h1>
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <select id="sheetSwitcher" data-change="switchSheet" class="app-sheet-select" aria-label="Switch expense sheet" title="Switch expense sheet">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
         </div>
         <div class="app-header-actions">
           <button type="button" data-click="openRecordModal" class="app-header-button app-add-desktop" aria-label="Add record">
@@ -203,10 +218,10 @@
 
       <!-- View Switcher Bar -->
       <div class="flex items-center justify-between gap-3 py-4">
-        <div class="hidden sm:inline-flex p-1 rounded-xl bg-notion-sidebar border border-notion-border" role="tablist">
-          <button id="tabList" data-click="switchView" data-value="list" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📋 Table</button>
-          <button id="tabOverview" data-click="switchView" data-value="overview" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📊 Overview</button>
-          <button id="tabCalendar" data-click="switchView" data-value="calendar" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">📅 Calendar</button>
+        <div class="hidden sm:inline-flex p-1 rounded-xl bg-notion-sidebar border border-notion-border" role="group" aria-label="Views">
+          <button id="tabList" data-click="switchView" data-value="list" aria-current="page" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5">📋 Table</button>
+          <button id="tabOverview" data-click="switchView" data-value="overview" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5">📊 Overview</button>
+          <button id="tabCalendar" data-click="switchView" data-value="calendar" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5">📅 Calendar</button>
         </div>
 
         <div id="recordCountBadge" class="text-xs font-medium text-notion-muted tabular-nums">0 records</div>
@@ -327,6 +342,13 @@
           <div id="userEmail"></div>
         </div>
       </div>
+      <div id="syncMore" class="app-sync-detail" data-status="checking">
+        <div class="app-sync-detail-heading">
+          <span class="app-sync-detail-dot" aria-hidden="true"></span>
+          <span id="syncLabel">Checking sync</span>
+        </div>
+        <p id="syncDetail">Waiting for sheet and expense data from Firestore.</p>
+      </div>
       <div class="app-more-group">
         <button type="button" data-click="openSheetsModal" class="app-more-option">
           <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>
@@ -352,8 +374,8 @@
   <input id="csvImportInput" type="file" accept=".csv,text/csv" hidden data-change="handleCSVImport" />
 
   <!-- ADD / EDIT RECORD MODAL -->
-  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeRecordModal" data-self>
-    <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow animate-fade-in-up overflow-hidden">
+  <div id="recordModal" class="motion-overlay hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeRecordModal" data-self>
+    <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow motion-panel overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-notion-border">
         <h2 id="recordModalTitle" class="text-base font-semibold text-notion-text">Add Record</h2>
         <button data-click="closeRecordModal" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
@@ -410,8 +432,8 @@
   </div>
 
   <!-- MANAGE SHEETS MODAL -->
-  <div id="sheetsModal" class="hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeSheetsModal" data-self>
-    <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow animate-fade-in-up overflow-hidden">
+  <div id="sheetsModal" class="motion-overlay hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeSheetsModal" data-self>
+    <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow motion-panel overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-notion-border">
         <h2 class="text-base font-semibold text-notion-text">Manage Expense Sheets</h2>
         <button data-click="closeSheetsModal" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
@@ -448,8 +470,8 @@
   </div>
 
   <!-- MANAGE TAGS MODAL -->
-  <div id="tagsModal" class="hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeTagsModal" data-self>
-    <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow animate-fade-in-up overflow-hidden">
+  <div id="tagsModal" class="motion-overlay hidden fixed inset-0 z-[60] bg-black/35 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" data-click="closeTagsModal" data-self>
+    <div class="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl modal-shadow motion-panel overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-notion-border">
         <div class="min-w-0"><h2 class="text-base font-semibold text-notion-text">Manage Tags</h2><p id="tagsSheetName" class="text-xs text-notion-muted truncate"></p></div>
         <button data-click="closeTagsModal" class="p-1.5 rounded-lg hover:bg-notion-hover text-notion-muted" aria-label="Close">
@@ -479,8 +501,8 @@
   </div>
 
   <!-- CUSTOM CONFIRMATION MODAL (replaces native confirm/alert) -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[90] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl modal-shadow p-5 animate-fade-in-up">
+  <div id="confirmModal" class="motion-overlay hidden fixed inset-0 z-[90] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl modal-shadow motion-panel p-5">
       <h3 id="confirmTitle" class="text-base font-semibold text-notion-text">Confirm Action</h3>
       <p id="confirmMessage" class="text-sm text-notion-muted mt-1.5 leading-relaxed">Are you sure?</p>
       <div class="flex items-center justify-end gap-2 mt-5">
@@ -491,8 +513,8 @@
   </div>
 
   <!-- RENAME SHEET MODAL -->
-  <div id="renameSheetModal" class="hidden fixed inset-0 z-[90] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl modal-shadow p-5 animate-fade-in-up">
+  <div id="renameSheetModal" class="motion-overlay hidden fixed inset-0 z-[90] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl modal-shadow motion-panel p-5">
       <h3 class="text-base font-semibold text-notion-text">Rename Sheet</h3>
       <form data-submit="submitRenameSheet" class="mt-3 space-y-3">
         <div class="flex items-center gap-2">
@@ -516,7 +538,7 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-full bg-[#37352f] text-white text-sm font-medium shadow-lg animate-fade-in-up pointer-events-none">
+  <div id="toast" role="status" aria-live="polite" class="motion-toast hidden fixed top-4 left-1/2 z-[110] px-4 py-2 rounded-full bg-[#37352f] text-white text-sm font-medium shadow-lg pointer-events-none">
     Saved
   </div>
 

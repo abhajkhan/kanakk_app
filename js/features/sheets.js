@@ -9,6 +9,7 @@ import { closeRecordModal, renderFormTagPills } from './records.js';
 import { getFilterTags } from '../services/sheet-tags.js';
 import { recordTags, tagKey } from '../utils/tags.js';
 import { rememberLastSheet } from '../utils/sheet-preference.js';
+import { animateActiveView } from '../ui/motion.js';
 
 let renameTargetSheetId = null;
 
@@ -32,14 +33,15 @@ function renderSheetSwitcher() {
   const sel = document.getElementById('sheetSwitcher');
   sel.innerHTML = state.sheets.map(s => {
     const icon = s.emoji || '✍️';
-    return `<option value="${s.id}" ${s.id === state.activeSheetId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`;
+    return `<option value="${s.id}" ${s.id === state.activeSheetId ? 'selected' : ''}>${escapeHtml(icon + " " + s.name)}</option>`;
   }).join('');
 
   const activeSheet = state.sheets.find(s => s.id === state.activeSheetId);
   const activeEmoji = activeSheet?.emoji || '✍️';
 
-  const headerIcon = document.getElementById('activeSheetEmoji');
-  if (headerIcon) headerIcon.textContent = activeEmoji;
+  const headerName = document.getElementById('activeSheetName');
+  if (headerName) headerName.textContent = activeSheet?.name || 'Select sheet';
+  sel.title = activeSheet ? 'Switch sheet: ' + activeSheet.name : 'Switch expense sheet';
 
   document.getElementById('chartSheetSubtitle').textContent = activeSheet
     ? `Sheet: ${activeEmoji} ${activeSheet.name}`
@@ -71,7 +73,9 @@ function selectActiveSheet(sheetId, { remember = false } = {}) {
 
 function switchSheet(sheetId) {
   if (!state.sheets.some(sheet => sheet.id === sheetId)) return;
+  const changed = state.activeSheetId !== sheetId;
   selectActiveSheet(sheetId, { remember: true });
+  if (changed) animateActiveView(state.activeView);
   const s = state.sheets.find(x => x.id === sheetId);
   if (s) showToast(`Switched to "${s.emoji || '✍️'} ${s.name}"`);
 }
